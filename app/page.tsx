@@ -8,7 +8,7 @@ export default function JobsPage() {
       {/* The heading shows at once; the list appears when Greenhouse replies. */}
       <Suspense fallback={<p className="mt-6">Loading jobs…</p>}>
         <JobList />
-      </Suspense>1
+      </Suspense>
     </main>
   );
 }
