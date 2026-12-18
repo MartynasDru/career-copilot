@@ -10,7 +10,7 @@ An eval (a script that tests how good the AI's answers are) shows how often the 
 
 ## MVP
 
-Built for one user (the repo owner) first. Every database table with personal data has a `user_id`, so adding other users later is easy.
+Built for one user (the repo owner) first. Every database table with personal data has a `user_id` (see [Data](#data)), so adding other users later is easy.
 
 - Profile: CV, a free text "What I'm looking for", and a multi-select of companies from a built-in list (all selected at first).
 - Jobs come from public Greenhouse and Ashby feeds.
@@ -19,10 +19,11 @@ Built for one user (the repo owner) first. Every database table with personal da
 - "+ Add ad" adds a job you found yourself as a relevant example.
 - Your past grades go into the prompt for later checks.
 - The eval script prints the match score with and without your grades.
+- One consistent design on all pages. How it looks is decided in its issue ([COPILOT-18](https://github.com/MartynasDru/career-copilot/issues/18)).
 - Google login, the owner's account only.
 - Live on Vercel.
 
-**Done when:** the app is live behind login, jobs come from 3 companies, 20 jobs are graded (at least 5 relevant and 5 not relevant), and the eval prints both scores. The scores don't have to be good, only measured.
+**Done when:** the app is live behind login, jobs come from 3 companies, 20 jobs from the feeds are graded (at least 5 relevant and 5 not relevant), and the eval prints both scores. The scores don't have to be good, only measured.
 
 ## How it works
 
@@ -37,29 +38,48 @@ Relevant means "I'd seriously consider applying". The rule in the prompt is the 
 
 Personal details (roles, level, location, what to avoid) come from the CV and "What I'm looking for", never from the prompt itself.
 
+### Data
+
+| Shared by all users, no `user_id`    | Belongs to one user, has a `user_id`                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------- |
+| Company list, job ads from the feeds | CV, preferences, selected companies, Claude's answers, grades, ads the user adds |
+
+Until login exists, the `users` table has one row, the owner, and all personal data uses it. Login then connects the owner's Google account to that row.
+
 ### Company list
 
-The built-in list holds each company's name, job board and board ID. It is personal data, so it isn't in the code: it lives in `data/companies.json` (git-ignored), and a small command copies it into the database. Start with about 5 companies at most, because every open job costs one Claude call.
+The built-in list holds each company's name, job board and board ID. Inside the app it is shared by all users, but it shows where the owner may apply, so it stays off GitHub: it lives in `data/companies.json` (git-ignored), and a small command copies it into the database. Start with about 5 companies at most, because every open job costs one Claude call and a large company can have 700 or more.
 
 ### Checking jobs
 
-- Setup needs a CV, "What I'm looking for" and at least one company. The first check then starts by itself and covers all open jobs. Jobs appear as they're found.
-- Opening the app shows saved jobs straight away. If the last check was more than a day ago, a new one runs in the background, only for jobs the AI hasn't seen.
+- Setup needs a CV, "What I'm looking for" and at least one company. The first check then starts by itself and covers all open jobs of the selected companies. Jobs appear as they're found.
+- Opening the app shows saved jobs straight away. The first visit of each calendar day (the user's local date) starts a new check while the page is open, only for jobs the AI hasn't seen.
 - A newly selected company is checked right away.
 - After 10 or more new grades, or a CV or preferences change, the next daily check also covers older open jobs that aren't graded.
-- Checks run in small batches and save each result as it arrives, so a stopped check continues where it left off.
+- There is no limit on jobs per check. The cost is accepted on purpose; the number of selected companies controls it.
+- The open page asks the server for one small batch after another, because Vercel limits how long a server function can run. Each result is saved as it arrives. Closing the page pauses the check, and it continues the next time the app is opened, even on the same day.
 - The user sees only "Looking for new jobs…", with no check buttons.
-- If nothing fits, the inbox says so and suggests adding companies.
+- `npm run check` runs the same check from the terminal. It is a developer tool and can be limited, e.g. to 20 jobs.
 
 ### Inbox and job list
 
+- **Order:** newest first. Never sort by Claude's answer, because the position would reveal it.
 - **New job card:** title, company, location, salary if stated, skill pills (the ones you have in green), a short summary, and the buttons "Relevant, keep it", "Not relevant" and "Open ad".
-- **Summary:** facts only: what the job is, what matches and what's missing, what to watch out for. No AI opinion, because it would influence the grade.
-- **Mixed-in rejected jobs:** about half of the first 20 jobs, then about 1 in 5, without a label. Without them, the AI would never find out about good jobs it hides.
+- **Summary:** describes only the job: role, level, location and requirements. Nothing about how well it fits, because that would influence the grade.
+- **Mixed-in rejected jobs:** only close misses, meaning jobs that failed exactly one check (role, skills, seniority or location), shown without a label. They are about half of the inbox until 20 jobs from the feeds are graded, then about 1 in 5. Jobs already in the inbox stay, and the count never restarts. Without these jobs, nobody would find out about good jobs the AI hides.
+- **After a recheck:** a job already in the inbox stays there, even if the AI now rejects it. A hidden job that the AI now picks enters the inbox.
+- **Empty inbox:** only when there is nothing to grade, it says "No new jobs to grade" and suggests adding companies.
 - **Graded jobs:** small cards below the inbox, with the filters All, Saved and Not a fit. Grades can be changed.
-- **Ads taken down:** ungraded ones leave the inbox. Graded ones stay, clearly greyed out, and can still be opened, regraded or deleted.
-- **Delete** takes an ad off the list. The ad and its grade stay in the database for learning and the eval.
+- **Ads taken down:** ungraded ones leave the inbox. Graded ones stay, clearly greyed out, and can still be regraded or deleted. "Open ad" opens the original link, which may no longer work.
+- **Unselected companies:** their ungraded jobs leave the inbox and aren't checked, and return if the company is selected again. Graded jobs stay.
+- **Delete** takes an ad off the list for good, even if it is still in the feed. The ad and its grade stay in the database for learning and the eval.
 - If a feed fails to load, its jobs are not treated as taken down.
+
+### Ads the user adds
+
+- Greenhouse and Ashby links load the ad. For other links the user pastes the ad text, Claude fills in the title, company and skills, and the user can correct them before saving.
+- They are saved as graded relevant and used only as examples in the prompt. They don't count in the eval score, the 20 graded jobs or the 10 new grades that trigger a recheck, because hand-picked jobs would make the AI look better than it is.
+- They never turn grey, because the app can't tell when they are taken down.
 
 ### Learning from grades
 
@@ -67,16 +87,16 @@ Claude remembers nothing between calls. Each graded job becomes one line of text
 
 ### Eval
 
-`npm run eval` uses the same prompt and code as the app. It tests every graded job twice: once without grades, and once with all the other grades. A job's own grade is never in its prompt, so the AI can't see the answer (this is called leave-one-out).
+`npm run eval` uses the same prompt and code as the app. It tests every graded job from the feeds twice: once without grades, and once with all the other grades. A job's own grade is never in its prompt, so the AI can't see the answer (this is called leave-one-out).
 
 It prints:
 
 - the match score without and with grades
-- missed good jobs (you said relevant, the AI said no)
+- missed good jobs (you said relevant, the AI said no); jobs that failed two or more checks never reach the inbox, so good ones among them aren't counted
 - let through bad jobs (you said not relevant, the AI said yes)
 - each miss, with the AI's reason
 
-The mistake counts and misses come from the run with grades. With 20 graded jobs, a 1-job difference is noise. One run makes 40 Claude calls.
+The mistake counts and misses come from the run with grades. With 20 graded jobs, a 1-job difference is noise, and one run makes 40 Claude calls.
 
 ## Tasks
 
@@ -87,13 +107,15 @@ Tasks live in [GitHub issues](https://github.com/MartynasDru/career-copilot/issu
 - Tests are written in the same task as the code they cover.
 - Test logic only, with Vitest. Mock external APIs (Greenhouse, Ashby, Claude).
 - One React Testing Library component test for the grade buttons ([COPILOT-9](https://github.com/MartynasDru/career-copilot/issues/9)).
-- Maybe one Playwright end-to-end flow after the design pass.
+- One Playwright test that clicks through the main flow in a real browser, written after the app is online.
 
 ## Privacy
 
 The repo is public and holds only code. Personal data lives in the database, keys in environment variables, and the site is behind login. The CV, preferences and company list start as files in `data/`, which is git-ignored.
 
 Never name target companies in code, tests, docs, commits, issues or PRs. Tests use made-up names like "Bluefox".
+
+One exception: Anthropic's public feed is the example in [COPILOT-2](https://github.com/MartynasDru/career-copilot/issues/2), until the company list replaces it in [COPILOT-8](https://github.com/MartynasDru/career-copilot/issues/8).
 
 ## Later phases (not in MVP)
 
@@ -114,9 +136,11 @@ Never name target companies in code, tests, docs, commits, issues or PRs. Tests 
 | Next.js + TypeScript                           | New for the owner's portfolio (React + Node done twice already); asked for in target job ads; one repo, one deploy |
 | Tailwind                                       | Known, fast, common in ads                                                                                         |
 | Postgres                                       | Hosted database; host picked in [COPILOT-7](https://github.com/MartynasDru/career-copilot/issues/7)                |
-| Claude API                                     | Reads jobs, returns skills, a summary, relevant or not, and a reason as checked JSON                               |
+| Claude API                                     | Reads jobs, returns skills, a summary, relevant or not, which checks failed, and a reason as checked JSON          |
 | Relevant / not relevant, no 1-5 score          | The AI is a classifier, so the eval is a simple match rate against the user's grades                               |
 | The AI's verdict isn't shown in the inbox      | Seeing it would influence the grade                                                                                |
+| Only close misses are mixed into the inbox     | The AI is most likely to be wrong about them; unrelated jobs teach it almost nothing                               |
+| No limit on jobs per check                     | Every open job gets checked; the owner accepts the cost                                                            |
 | Grades go into the prompt                      | The AI improves without any model training                                                                         |
 | Eval re-runs the current prompt                | Comparing saved answers would only score old prompts                                                               |
 | Free text preferences, separate from the CV    | A CV shows what you've done, not what you want next; works for any profession                                      |
