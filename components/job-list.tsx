@@ -1,25 +1,23 @@
-import { checkFirstJobs } from "@/lib/check-jobs";
-import { getJobs } from "@/lib/greenhouse";
+import { connection } from "next/server";
+import { getCheckedJobs, getOwnerId } from "@/lib/saved-jobs";
 import { JobCard } from "./job-card";
-
-// Temporary: the company list replaces these in COPILOT-8.
-const BOARD_ID = "anthropic";
-const COMPANY = "Anthropic";
 
 // Runs on the server, so it can wait for the jobs without useEffect.
 export async function JobList() {
-  const jobs = await getJobs(BOARD_ID);
+  // Reads the database on every visit. Without this, Next.js could read it
+  // once while building the app and never show newer jobs.
+  await connection();
+
+  const jobs = await getCheckedJobs(await getOwnerId());
 
   if (jobs.length === 0) {
-    return <p className="mt-6">No open jobs right now.</p>;
+    return <p className="mt-6">No checked jobs yet.</p>;
   }
-
-  const checkedJobs = await checkFirstJobs(BOARD_ID, jobs);
 
   return (
     <ul className="mt-6 space-y-4">
-      {checkedJobs.map(({ job, check }) => (
-        <JobCard key={job.id} company={COMPANY} job={job} check={check} />
+      {jobs.map((job) => (
+        <JobCard key={job.id} job={job} />
       ))}
     </ul>
   );
