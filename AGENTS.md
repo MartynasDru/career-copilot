@@ -52,14 +52,12 @@ Example:
 
 For any task that touches 2 or more files, first show me a plan and wait until I confirm before changing anything.
 
-Always: create branch -> work -> show me the changes -> commit -> push branch -> open PR with "Closes #N" -> I review and merge.
+Split the plan into subtasks by area: FE, BE, Database, and others where they make sense (e.g. test setup, docs). Describe each one at a high level: what kind of changes, not the exact edits.
 
-Stop and ask me before each of these steps, one at a time:
+Work on one subtask at a time. When it is done, show me the changes, ask to commit them, then ask "Can I move to the next subtask?" and wait for my yes.
 
-1. "Can I commit these changes?"
-2. "Can I push the branch?"
-3. "Should I open a PR?" Skip this one if the branch already has an open PR.
+Always: create branch -> for each subtask: work -> show me the changes -> commit -> after the last one: push branch -> open PR with "Closes #N" -> I review and merge.
 
-If your tool can show a question with options, use it and put "Yes" first, so I can just press Enter. Never do a step before I say yes to it. Confirming a plan is not a yes, and a yes covers only the changes you just showed me.
+Never do a step before I say yes to it. Confirming a plan is not a yes, and a yes covers only the changes you just showed me.
 
 Never commit to main, never merge.
