@@ -1,3 +1,5 @@
+import { convert } from "html-to-text";
+
 export type Job = {
   id: number;
   title: string;
@@ -29,4 +31,36 @@ export async function getJobs(boardId: string): Promise<Job[]> {
     title: job.title.trim(), // some real titles have stray spaces
     url: job.absolute_url,
   }));
+}
+
+/** Gets the full ad of one job as plain text, without any HTML. */
+export async function getAdText(boardId: string, jobId: number) {
+  const response = await fetch(
+    `https://boards-api.greenhouse.io/v1/boards/${boardId}/jobs/${jobId}`,
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Greenhouse ad ${jobId} from "${boardId}" failed with status ${response.status}`,
+    );
+  }
+
+  const reply: { content: string } = await response.json();
+
+  // Greenhouse sends "&lt;p&gt;" instead of "<p>", so the first pass only
+  // restores the tags and the second one turns them into text.
+  const html = convert(reply.content, { wordwrap: false });
+  return convert(html, {
+    wordwrap: false,
+    selectors: [
+      { selector: "a", options: { ignoreHref: true } },
+      { selector: "img", format: "skip" },
+      // Headings are written in capitals by default, which would turn
+      // "TypeScript" into "TYPESCRIPT".
+      ...["h1", "h2", "h3", "h4", "h5", "h6"].map((selector) => ({
+        selector,
+        options: { uppercase: false },
+      })),
+    ],
+  });
 }
