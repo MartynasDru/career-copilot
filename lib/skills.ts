@@ -9,9 +9,11 @@ const client = new Anthropic({
 
 const JobReply = z.object({
   skills: z.array(z.string()),
+  matchingSkills: z.array(z.string()),
   failedChecks: z.array(z.enum(["role", "skills", "seniority", "location"])),
   reason: z.string(),
   relevant: z.boolean(),
+  neutralSummary: z.string(),
 });
 
 const systemPrompt = `
@@ -41,7 +43,7 @@ const systemPrompt = `
     You have to define if the job ad is relevant for a person with this CV and these preferences.
     Relevant means "I'd seriously consider applying". A job is relevant only if all four checks pass:
     - Role: it is one the person wants.
-    - Skills: at least 2 must-have skills match. A skill matches if the CV names it, or if the person's experience makes it almost certain (a senior front end engineer knows CSS). If the ad lists only one, 1 is enough. If it lists none, this check passes.
+    - Skills: there are at least 2 matching skills. If the "skills" list has only one skill, 1 is enough. If it is empty, this check passes.
     - Seniority: the level fits.
     - Location: it fits.
 
@@ -49,10 +51,15 @@ const systemPrompt = `
 
     Personal details (roles, level, location, what to avoid) come from the CV and preferences.
 
+    Matching skills are the skills from the "skills" list that the person has.  The person has a skill if the CV names it, or if their experience makes it almost certain (a senior front end engineer knows CSS).
+    Copy the names exactly as they are in the "skills" list.  Return them as the "matchingSkills" property.
+
     Every check that fails goes into the list and is returned as "failedChecks" property.
     Relevant is returned as true or false. If there are no failed checks relevant is true otherwise it's false.
 
     Reason is one short sentence about why this job ad is relevant or not relevant.
+
+    Neutral summary is short 1-2 sentences about a job role, level, location, requirements without mentioning users compatibility with position.
 `;
 
 export async function checkJob(

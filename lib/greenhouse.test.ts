@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { getAdText, getJobs } from "./greenhouse";
+import { getAd, getJobs } from "./greenhouse";
 
 // Replaces the real fetch, so tests never use the network.
 function fakeFetch(response: Response) {
@@ -71,10 +71,10 @@ test("turns an ad's escaped HTML into plain text", async () => {
     }),
   );
 
-  const text = await getAdText("bluefox", 1);
+  const { text } = await getAd("bluefox", 1);
 
   expect(fetchMock).toHaveBeenCalledWith(
-    "https://boards-api.greenhouse.io/v1/boards/bluefox/jobs/1",
+    "https://boards-api.greenhouse.io/v1/boards/bluefox/jobs/1?pay_transparency=true",
   );
   expect(text.split(/\n+/)).toEqual([
     "About TypeScript",
@@ -84,10 +84,39 @@ test("turns an ad's escaped HTML into plain text", async () => {
   ]);
 });
 
+test.each([
+  {
+    name: "a range",
+    ranges: [
+      { min_cents: 10000000, max_cents: 12050000, currency_type: "USD" },
+    ],
+    salary: "$100,000 – $120,500",
+  },
+  {
+    name: "one fixed amount",
+    ranges: [{ min_cents: 2250, max_cents: 2250, currency_type: "EUR" }],
+    salary: "€22.50",
+  },
+  {
+    name: "several ranges",
+    ranges: [
+      { min_cents: 10000000, max_cents: 12000000, currency_type: "USD" },
+      { min_cents: 8000000, max_cents: 9000000, currency_type: "GBP" },
+    ],
+    salary: "$100,000 – $120,000, £80,000 – £90,000",
+  },
+  { name: "no ranges", ranges: [], salary: null },
+  { name: "no salary field", ranges: undefined, salary: null },
+])("reads the salary from $name", async ({ ranges, salary }) => {
+  fakeFetch(Response.json({ content: "Bluefox", pay_input_ranges: ranges }));
+
+  expect((await getAd("bluefox", 1)).salary).toBe(salary);
+});
+
 test("throws when the ad fails to load, instead of returning no text", async () => {
   fakeFetch(new Response("Not found", { status: 404 }));
 
-  await expect(getAdText("bluefox", 1)).rejects.toThrow(
+  await expect(getAd("bluefox", 1)).rejects.toThrow(
     'Greenhouse ad 1 from "bluefox" failed with status 404',
   );
 });
