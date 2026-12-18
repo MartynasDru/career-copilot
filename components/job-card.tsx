@@ -1,9 +1,9 @@
-import type { CheckedJob } from "@/lib/check-jobs";
+import type { CheckedJob } from "@/lib/saved-jobs";
 import { SkillPill } from "./skill-pill";
 
-type JobCardProps = CheckedJob & { company: string };
+export function JobCard({ job }: { job: CheckedJob }) {
+  const { skills, matchingSkills, relevant, reason, failedChecks } = job;
 
-export function JobCard({ company, job, check }: JobCardProps) {
   return (
     <li className="space-y-3 rounded-lg border border-foreground/20 p-4">
       <div>
@@ -18,25 +18,10 @@ export function JobCard({ company, job, check }: JobCardProps) {
           </a>
         </h2>
         <p className="text-sm opacity-70">
-          {company} · {job.location}
-          {check?.salary && ` · ${check.salary}`}
+          {job.company} · {job.location}
+          {job.salary && ` · ${job.salary}`}
         </p>
       </div>
-      {check ? (
-        <CheckDetails check={check} />
-      ) : (
-        <p className="text-sm">Couldn&apos;t check this job</p>
-      )}
-    </li>
-  );
-}
-
-function CheckDetails({ check }: { check: NonNullable<CheckedJob["check"]> }) {
-  const { skills, matchingSkills, neutralSummary } = check;
-  const { relevant, reason, failedChecks } = check;
-
-  return (
-    <>
       {skills.length > 0 && (
         <ul className="flex flex-wrap gap-2 text-sm">
           {/* A Set drops repeated names, in case Claude lists a skill twice. */}
@@ -49,12 +34,12 @@ function CheckDetails({ check }: { check: NonNullable<CheckedJob["check"]> }) {
           ))}
         </ul>
       )}
-      <p>{neutralSummary}</p>
+      <p>{job.neutralSummary}</p>
       {/* Temporary: COPILOT-9 hides the answer, so it can't influence the grade. */}
       <p className="text-sm opacity-70">
         {relevant ? "Relevant" : "Not relevant"}: {reason}
         {failedChecks.length > 0 && ` (failed: ${failedChecks.join(", ")})`}
       </p>
-    </>
+    </li>
   );
 }
