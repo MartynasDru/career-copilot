@@ -26,10 +26,12 @@ beforeEach(() => {
 
 test("sends the job and the profile to Claude and returns its answer", async () => {
   const answer = {
-    skills: ["React", "TypeScript"],
+    skills: ["React", "TypeScript", "GraphQL"],
+    matchingSkills: ["React", "TypeScript"],
     failedChecks: [],
     reason: "Remote React role",
     relevant: true,
+    neutralSummary: "Front end role in Vilnius, using React and TypeScript.",
   };
   parse.mockResolvedValue({ parsed_output: answer });
 
@@ -53,9 +55,11 @@ test("sends the job and the profile to Claude and returns its answer", async () 
 test("returns every failed check of a rejected job", async () => {
   const answer = {
     skills: [],
+    matchingSkills: [],
     failedChecks: ["role", "location"],
     reason: "Office-only accounting role",
     relevant: false,
+    neutralSummary: "Accounting role in the New York office.",
   };
   parse.mockResolvedValue({ parsed_output: answer });
 
