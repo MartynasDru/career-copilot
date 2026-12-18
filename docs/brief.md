@@ -85,22 +85,22 @@ FE = what you see and click. BE = server code. Each task ends with something you
 | Task | Tags | What | Done when |
 | --- | --- | --- | --- |
 | COPILOT-1 Empty app (done) | FE | Create the `career-copilot` repo (public) and a Next.js + TS + Tailwind app | localhost shows "Career Copilot" |
-| COPILOT-2 Jobs from one company | BE, FE | On the server, fetch the hardcoded Greenhouse board `anthropic` (`lib/greenhouse.ts`) and list job titles; set up Vitest with one small test | The page shows real titles with links, and `npm test` passes |
-| COPILOT-3 CI | BE | GitHub Actions runs `npm test` on every PR | A PR shows a green or red check |
-| COPILOT-4 Skills for one job | BE, FE | Send `jobs[0]` text to Claude (Anthropic SDK, server side), get a skills list | Skills appear under that job |
-| COPILOT-5 Relevance for one job | BE, FE | Send `data/cv.txt`, `data/preferences.txt` and `jobs[0]` to Claude, get relevant or not plus a one-line reason | The job shows the verdict and reason |
-| COPILOT-6 Check 10 jobs reliably | BE, FE | Zod schema with skills (and which ones you have), salary, summary, relevant and reason; structured output; "couldn't check" fallback; job cards, relevant first | 10 cards show with no crash; a broken reply shows the fallback |
-| COPILOT-7 Database | BE | Postgres; compare hosts (e.g. Neon, Supabase) and note the pick; save jobs with full ad text and AI results; `npm run check` checks new jobs, with an optional limit | A reload doesn't call Claude; a second check skips jobs already checked |
-| COPILOT-8 Company list | BE | Copy `data/companies.json` into the database; add Ashby; fetch jobs from every company on the list | Jobs from 3 companies show in one list |
-| COPILOT-9 Grading | FE, BE | Inbox with mixed-in rejected jobs, grade buttons with optional reason, the filters All, Saved and Not a fit, delete, greyed-out closed ads | 20 jobs graded, at least 5 of each grade |
-| COPILOT-10 Add a job I like | FE, BE | "+ Add ad": paste a link. Greenhouse and Ashby ads load by themselves, other sites need the ad text pasted. Optional "what I liked". Suggest adding 3 to start | An added ad shows under Saved |
-| COPILOT-11 Learn from grades | BE | Put past grades into the prompt, one line per job | The prompt for a new job includes the saved grades |
-| COPILOT-12 Eval script | BE | `npm run eval`, as described above | Prints both scores, the mistake counts and the misses |
-| COPILOT-13 Profile page | FE, BE | CV, "What I'm looking for" and the company multi-select, saved in the database | Jobs checked after an edit use the new profile |
-| COPILOT-16 Automatic checking | BE, FE | Start checks from the app, as described in "Checking jobs" | A first visit fills the inbox by itself; a reload the same day makes no Claude calls |
-| COPILOT-17 Google login | FE, BE | Sign in with Google, only the owner's email allowed | A private browser window can't see the data |
-| COPILOT-18 Design pass | FE | Style every page as a dark dashboard (yellow accent, cards); consider shadcn/ui | Every page uses the same look and works on mobile width |
-| COPILOT-19 Deploy | BE | Vercel, keys as environment variables | Works on a public URL behind login |
+| COPILOT-2 Show one company's open jobs on the Jobs page | BE, FE | On the server, fetch the hardcoded Greenhouse board `anthropic` (`lib/greenhouse.ts`) and list job titles; set up Vitest with one small test | The page shows real titles with links, and `npm test` passes |
+| COPILOT-3 Run tests on GitHub for every PR | BE | GitHub Actions runs `npm test` on every PR | A PR shows a green or red check |
+| COPILOT-4 Show the skills the first job asks for on the Jobs page | BE, FE | Send `jobs[0]` text to Claude (Anthropic SDK, server side), get a skills list | Skills appear under that job |
+| COPILOT-5 Show if the first job fits my CV on the Jobs page | BE, FE | Send `data/cv.txt`, `data/preferences.txt` and `jobs[0]` to Claude, get relevant or not plus a one-line reason | The job shows the verdict and reason |
+| COPILOT-6 Show 10 checked jobs as cards on the Jobs page | BE, FE | Zod schema with skills (and which ones you have), salary, summary, relevant and reason; structured output; "couldn't check" fallback; job cards, relevant first | 10 cards show with no crash; a broken reply shows the fallback |
+| COPILOT-7 Save jobs and Claude's answers in a database | BE | Postgres; compare hosts (e.g. Neon, Supabase) and note the pick; save jobs with full ad text and AI results; `npm run check` checks new jobs, with an optional limit | A reload doesn't call Claude; a second check skips jobs already checked |
+| COPILOT-8 Show jobs from all my companies on the Jobs page | BE | Copy `data/companies.json` into the database; add Ashby; fetch jobs from every company on the list | Jobs from 3 companies show in one list |
+| COPILOT-9 Add grading buttons and filters to the Jobs page | FE, BE | Inbox with mixed-in rejected jobs, grade buttons with optional reason, the filters All, Saved and Not a fit, delete, greyed-out closed ads | 20 jobs graded, at least 5 of each grade |
+| COPILOT-10 Add an "+ Add ad" button to the Jobs page | FE, BE | "+ Add ad": paste a link. Greenhouse and Ashby ads load by themselves, other sites need the ad text pasted. Optional "what I liked". Suggest adding 3 to start | An added ad shows under Saved |
+| COPILOT-11 Send my past grades to Claude with every job check | BE | Put past grades into the prompt, one line per job | The prompt for a new job includes the saved grades |
+| COPILOT-12 Print how often Claude agrees with my grades in the terminal | BE | `npm run eval`, as described above | Prints both scores, the mistake counts and the misses |
+| COPILOT-13 Add a Profile page for my CV, preferences and companies | FE, BE | CV, "What I'm looking for" and the company multi-select, saved in the database | Jobs checked after an edit use the new profile |
+| COPILOT-16 Check for new jobs automatically when I open the app | BE, FE | Start checks from the app, as described in "Checking jobs" | A first visit fills the inbox by itself; a reload the same day makes no Claude calls |
+| COPILOT-17 Add a login page that lets only me in | FE, BE | Sign in with Google, only the owner's email allowed | A private browser window can't see the data |
+| COPILOT-18 Style all pages as a dark dashboard | FE | Style every page as a dark dashboard (yellow accent, cards); consider shadcn/ui | Every page uses the same look and works on mobile width |
+| COPILOT-19 Put the app online with Vercel | BE | Vercel, keys as environment variables | Works on a public URL behind login |
 
 ## Testing
 
