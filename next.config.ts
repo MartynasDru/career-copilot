@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // These two stop `next dev` from writing its own AGENTS.md; our rules live in CLAUDE.md.
+  // These two stop `next dev` from writing its own AGENTS.md; our rules live in AGENTS.md.
   agentRules: false,
   experimental: { agentUpgrade: false },
   cacheComponents: true,
