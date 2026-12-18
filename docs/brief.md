@@ -29,12 +29,16 @@ Built for one user (the repo owner) first. Every database table with personal da
 
 ### What "relevant" means
 
-Relevant means "I'd seriously consider applying". The rule in the prompt is the same for everyone:
+Relevant means "I'd seriously consider applying". The rule in the prompt is the same for everyone. A job is relevant only if all four checks pass:
 
-1. The role is one the person wants.
-2. At least 2 must-have skills match (1 is enough if the ad lists only one).
-3. Seniority and location fit.
-4. If the ad doesn't mention something, that doesn't count against the job.
+1. **Role:** it is one the person wants.
+2. **Skills:** at least 2 must-have skills match. If the ad lists only one, 1 is enough. If it lists none, this check passes.
+3. **Seniority:** the level fits.
+4. **Location:** it fits.
+
+If the ad doesn't mention something, that doesn't count against the job.
+
+Past grades can override this rule. If they show a clear pattern that disagrees with it, the grades win. One or two grades are not a pattern.
 
 Personal details (roles, level, location, what to avoid) come from the CV and "What I'm looking for", never from the prompt itself.
 
