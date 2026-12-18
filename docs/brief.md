@@ -80,33 +80,13 @@ The mistake counts and misses come from the run with grades. With 20 graded jobs
 
 ## Tasks
 
-FE = what you see and click. BE = server code. Each task ends with something you can see working. GitHub issues are the source of truth for task details; this table is the overview, in build order. Numbers match the GitHub issues; 14 and 15 were used by pull requests.
-
-| Task | Tags | What | Done when |
-| --- | --- | --- | --- |
-| COPILOT-1 Empty app (done) | FE | Create the `career-copilot` repo (public) and a Next.js + TS + Tailwind app | localhost shows "Career Copilot" |
-| COPILOT-2 Show one company's open jobs on the Jobs page | BE, FE | On the server, fetch the hardcoded Greenhouse board `anthropic` (`lib/greenhouse.ts`) and list job titles; set up Vitest with one small test | The page shows real titles with links, and `npm test` passes |
-| COPILOT-3 Run tests on GitHub for every PR | BE | GitHub Actions runs `npm test` on every PR | A PR shows a green or red check |
-| COPILOT-4 Show the skills the first job asks for on the Jobs page | BE, FE | Send `jobs[0]` text to Claude (Anthropic SDK, server side), get a skills list | Skills appear under that job |
-| COPILOT-5 Show if the first job fits my CV on the Jobs page | BE, FE | Send `data/cv.txt`, `data/preferences.txt` and `jobs[0]` to Claude, get relevant or not plus a one-line reason | The job shows the verdict and reason |
-| COPILOT-6 Show 10 checked jobs as cards on the Jobs page | BE, FE | Zod schema with skills (and which ones you have), salary, summary, relevant and reason; structured output; "couldn't check" fallback; job cards, relevant first | 10 cards show with no crash; a broken reply shows the fallback |
-| COPILOT-7 Save jobs and Claude's answers in a database | BE | Postgres; compare hosts (e.g. Neon, Supabase) and note the pick; save jobs with full ad text and AI results; `npm run check` checks new jobs, with an optional limit | A reload doesn't call Claude; a second check skips jobs already checked |
-| COPILOT-8 Show jobs from all my companies on the Jobs page | BE | Copy `data/companies.json` into the database; add Ashby; fetch jobs from every company on the list | Jobs from 3 companies show in one list |
-| COPILOT-9 Add grading buttons and filters to the Jobs page | FE, BE | Inbox with mixed-in rejected jobs, grade buttons with optional reason, the filters All, Saved and Not a fit, delete, greyed-out closed ads | 20 jobs graded, at least 5 of each grade |
-| COPILOT-10 Add an "+ Add ad" button to the Jobs page | FE, BE | "+ Add ad": paste a link. Greenhouse and Ashby ads load by themselves, other sites need the ad text pasted. Optional "what I liked". Suggest adding 3 to start | An added ad shows under Saved |
-| COPILOT-11 Send my past grades to Claude with every job check | BE | Put past grades into the prompt, one line per job | The prompt for a new job includes the saved grades |
-| COPILOT-12 Print how often Claude agrees with my grades in the terminal | BE | `npm run eval`, as described above | Prints both scores, the mistake counts and the misses |
-| COPILOT-13 Add a Profile page for my CV, preferences and companies | FE, BE | CV, "What I'm looking for" and the company multi-select, saved in the database | Jobs checked after an edit use the new profile |
-| COPILOT-16 Check for new jobs automatically when I open the app | BE, FE | Start checks from the app, as described in "Checking jobs" | A first visit fills the inbox by itself; a reload the same day makes no Claude calls |
-| COPILOT-17 Add a login page that lets only me in | FE, BE | Sign in with Google, only the owner's email allowed | A private browser window can't see the data |
-| COPILOT-18 Style all pages as a dark dashboard | FE | Style every page as a dark dashboard (yellow accent, cards); consider shadcn/ui | Every page uses the same look and works on mobile width |
-| COPILOT-19 Put the app online with Vercel | BE | Vercel, keys as environment variables | Works on a public URL behind login |
+Tasks live in [GitHub issues](https://github.com/MartynasDru/career-copilot/issues). For the MVP, work from the lowest number up.
 
 ## Testing
 
 - Tests are written in the same task as the code they cover.
 - Test logic only, with Vitest. Mock external APIs (Greenhouse, Ashby, Claude).
-- One React Testing Library component test for the grade buttons (COPILOT-9).
+- One React Testing Library component test for the grade buttons ([COPILOT-9](https://github.com/MartynasDru/career-copilot/issues/9)).
 - Maybe one Playwright end-to-end flow after the design pass.
 
 ## Privacy
@@ -133,7 +113,7 @@ Never name target companies in code, tests, docs, commits, issues or PRs. Tests 
 | --- | --- |
 | Next.js + TypeScript | New for the owner's portfolio (React + Node done twice already); asked for in target job ads; one repo, one deploy |
 | Tailwind | Known, fast, common in ads |
-| Postgres | Hosted database; host picked in COPILOT-7 |
+| Postgres | Hosted database; host picked in [COPILOT-7](https://github.com/MartynasDru/career-copilot/issues/7) |
 | Claude API | Reads jobs, returns skills, a summary, relevant or not, and a reason as checked JSON |
 | Relevant / not relevant, no 1-5 score | The AI is a classifier, so the eval is a simple match rate against the user's grades |
 | The AI's verdict isn't shown in the inbox | Seeing it would influence the grade |
