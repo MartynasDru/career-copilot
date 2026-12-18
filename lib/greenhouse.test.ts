@@ -12,7 +12,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("turns a Greenhouse reply into titles and links", async () => {
+test("turns a Greenhouse reply into titles, locations and links", async () => {
   const fetchMock = fakeFetch(
     Response.json({
       jobs: [
@@ -41,11 +41,13 @@ test("turns a Greenhouse reply into titles and links", async () => {
     {
       id: 1,
       title: "Frontend Engineer",
+      location: "Vilnius",
       url: "https://example.com/bluefox/jobs/1",
     },
     {
       id: 2,
       title: "Product Designer",
+      location: "Remote",
       url: "https://example.com/bluefox/jobs/2",
     },
   ]);

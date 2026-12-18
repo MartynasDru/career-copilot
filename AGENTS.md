@@ -54,10 +54,19 @@ For any task that touches 2 or more files, first show me a plan and wait until I
 
 Split the plan into subtasks by area: FE, BE, Database, and others where they make sense (e.g. test setup, docs). Describe each one at a high level: what kind of changes, not the exact edits.
 
+Once I confirm the plan, add the subtasks to the end of the GitHub issue as a checklist, before changing any code. Keep the rest of the issue as it is. Tick each subtask when its changes are committed, and update the list if the plan changes.
+
+```md
+**Subtasks:**
+
+- [ ] BE: load the first job's ad as plain text
+- [ ] FE: show the skills under the first job's title
+```
+
 Work on one subtask at a time. When it is done, show me the changes, ask to commit them, then ask "Can I move to the next subtask?" and wait for my yes.
 
 Always: create branch -> for each subtask: work -> show me the changes -> commit -> after the last one: push branch -> open PR with "Closes #N" -> I review and merge.
 
-Never do a step before I say yes to it. Confirming a plan is not a yes, and a yes covers only the changes you just showed me.
+Never do a step before I say yes to it. Confirming a plan is not a yes (except for adding its subtasks to the issue), and a yes covers only the changes you just showed me.
 
 Never commit to main, never merge.

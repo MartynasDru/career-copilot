@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { getAdText, getJobs } from "@/lib/greenhouse";
-import { getSkills } from "@/lib/skills";
+import { getAdText, getJobs, type Job } from "@/lib/greenhouse";
+import { checkJob } from "@/lib/skills";
 
 const BOARD_ID = "anthropic";
 
@@ -38,8 +38,8 @@ async function JobList() {
           </a>
           {/* Only the first job for now, because each one is a paid Claude call. */}
           {index === 0 && (
-            <Suspense fallback={<SkillsLine>Finding skills…</SkillsLine>}>
-              <JobSkills jobId={job.id} />
+            <Suspense fallback={<SkillsLine>Checking this job…</SkillsLine>}>
+              <JobSkills job={job} />
             </Suspense>
           )}
         </li>
@@ -48,21 +48,31 @@ async function JobList() {
   );
 }
 
-async function JobSkills({ jobId }: { jobId: number }) {
-  let skills: string[];
+async function JobSkills({ job }: { job: Job }) {
+  let checkedJob;
 
   // Caught here, so a failed Claude call doesn't take down the whole list.
   try {
-    skills = await getSkills(await getAdText(BOARD_ID, jobId));
+    const adText = await getAdText(BOARD_ID, job.id);
+    checkedJob = await checkJob(adText, job.title, job.location);
   } catch (error) {
     console.error(error);
-    return <SkillsLine>Couldn&apos;t load the skills.</SkillsLine>;
+    return <SkillsLine>Couldn&apos;t check this job.</SkillsLine>;
   }
 
+  const { skills, failedChecks, reason, relevant } = checkedJob;
+
   return (
-    <SkillsLine>
-      {skills.length > 0 ? skills.join(", ") : "No skills listed in this ad."}
-    </SkillsLine>
+    <>
+      <SkillsLine>
+        {skills.length > 0 ? skills.join(", ") : "No skills listed in this ad."}
+      </SkillsLine>
+      {/* Temporary: COPILOT-9 hides the answer, so it can't influence the grade. */}
+      <SkillsLine>
+        {relevant ? "Relevant" : "Not relevant"}: {reason}
+        {failedChecks.length > 0 && ` (failed: ${failedChecks.join(", ")})`}
+      </SkillsLine>
+    </>
   );
 }
 

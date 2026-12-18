@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { getSkills } from "./skills";
+import { checkJob } from "./skills";
 
 // vi.mock runs before everything else in this file, so the fake it uses
 // has to be created with vi.hoisted.
@@ -12,40 +12,62 @@ vi.mock("@anthropic-ai/sdk", () => ({
   },
 }));
 
+// Replaces the real profile, so tests never read the personal files.
+vi.mock("./profile", () => ({
+  getProfile: async () => ({
+    cv: "Frontend engineer, React and TypeScript",
+    preferences: "Remote roles",
+  }),
+}));
+
 beforeEach(() => {
   parse.mockReset();
 });
 
-test("sends the ad to Claude and returns the skills as a list", async () => {
-  parse.mockResolvedValue({
-    parsed_output: { skills: ["React", "TypeScript"] },
-  });
+test("sends the job and the profile to Claude and returns its answer", async () => {
+  const answer = {
+    skills: ["React", "TypeScript"],
+    failedChecks: [],
+    reason: "Remote React role",
+    relevant: true,
+  };
+  parse.mockResolvedValue({ parsed_output: answer });
 
-  const skills = await getSkills("Bluefox needs React and TypeScript.");
-
-  expect(skills).toEqual(["React", "TypeScript"]);
-  expect(parse).toHaveBeenCalledWith(
-    expect.objectContaining({
-      messages: [
-        {
-          role: "user",
-          content: "<ad>Bluefox needs React and TypeScript.</ad>",
-        },
-      ],
-    }),
+  const result = await checkJob(
+    "Bluefox needs React and TypeScript.",
+    "Frontend Engineer",
+    "Vilnius",
   );
+
+  expect(result).toEqual(answer);
+
+  // Each text has to be in its own tag, so a swapped title and location fails.
+  const message = parse.mock.calls[0][0].messages[0].content;
+  expect(message).toContain("<ad>Bluefox needs React and TypeScript.</ad>");
+  expect(message).toContain("<jt>Frontend Engineer</jt>");
+  expect(message).toContain("<jl>Vilnius</jl>");
+  expect(message).toContain("<cv>Frontend engineer, React and TypeScript</cv>");
+  expect(message).toContain("<prf>Remote roles</prf>");
 });
 
-test("returns an empty list when the ad asks for no skills", async () => {
-  parse.mockResolvedValue({ parsed_output: { skills: [] } });
+test("returns every failed check of a rejected job", async () => {
+  const answer = {
+    skills: [],
+    failedChecks: ["role", "location"],
+    reason: "Office-only accounting role",
+    relevant: false,
+  };
+  parse.mockResolvedValue({ parsed_output: answer });
 
-  expect(await getSkills("Bluefox is hiring.")).toEqual([]);
+  expect(
+    await checkJob("Bluefox is hiring.", "Accountant", "New York"),
+  ).toEqual(answer);
 });
 
-test("throws when Claude's reply can't be read, instead of returning no skills", async () => {
+test("throws when Claude's reply can't be read, instead of returning no answer", async () => {
   parse.mockResolvedValue({ parsed_output: null });
 
-  await expect(getSkills("Bluefox is hiring.")).rejects.toThrow(
-    "Claude failed to parse skills",
-  );
+  await expect(
+    checkJob("Bluefox is hiring.", "Accountant", "New York"),
+  ).rejects.toThrow("Claude failed to check this job ad");
 });
