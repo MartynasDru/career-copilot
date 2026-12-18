@@ -139,7 +139,7 @@ One exception: Anthropic's public feed is the example in [COPILOT-2](https://git
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Next.js + TypeScript                           | New for the owner's portfolio (React + Node done twice already); asked for in target job ads; one repo, one deploy |
 | Tailwind                                       | Known, fast, common in ads                                                                                         |
-| Postgres                                       | Hosted database; host picked in [COPILOT-7](https://github.com/MartynasDru/career-copilot/issues/7)                |
+| Postgres on Neon                               | Its free plan sleeps when idle and wakes by itself; Supabase pauses after a quiet week until resumed by hand       |
 | Claude API                                     | Reads jobs, returns skills, a summary, relevant or not, which checks failed, and a reason as checked JSON          |
 | Relevant / not relevant, no 1-5 score          | The AI is a classifier, so the eval is a simple match rate against the user's grades                               |
 | The AI's verdict isn't shown in the inbox      | Seeing it would influence the grade                                                                                |
