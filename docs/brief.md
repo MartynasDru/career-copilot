@@ -32,7 +32,7 @@ Built for one user (the repo owner) first. Every database table with personal da
 Relevant means "I'd seriously consider applying". The rule in the prompt is the same for everyone. A job is relevant only if all four checks pass:
 
 1. **Role:** it is one the person wants.
-2. **Skills:** at least 2 must-have skills match. If the ad lists only one, 1 is enough. If it lists none, this check passes.
+2. **Skills:** at least 2 must-have skills match. A skill matches if the CV names it, or if the person's experience makes it almost certain (a senior front end engineer knows CSS). If the ad lists only one, 1 is enough. If it lists none, this check passes.
 3. **Seniority:** the level fits.
 4. **Location:** it fits.
 
