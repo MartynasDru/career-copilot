@@ -109,21 +109,21 @@ Never name target companies in code, tests, docs, commits, issues or PRs. Tests 
 
 ## Decisions
 
-| Choice | Why |
-| --- | --- |
-| Next.js + TypeScript | New for the owner's portfolio (React + Node done twice already); asked for in target job ads; one repo, one deploy |
-| Tailwind | Known, fast, common in ads |
-| Postgres | Hosted database; host picked in [COPILOT-7](https://github.com/MartynasDru/career-copilot/issues/7) |
-| Claude API | Reads jobs, returns skills, a summary, relevant or not, and a reason as checked JSON |
-| Relevant / not relevant, no 1-5 score | The AI is a classifier, so the eval is a simple match rate against the user's grades |
-| The AI's verdict isn't shown in the inbox | Seeing it would influence the grade |
-| Grades go into the prompt | The AI improves without any model training |
-| Eval re-runs the current prompt | Comparing saved answers would only score old prompts |
-| Free text preferences, separate from the CV | A CV shows what you've done, not what you want next; works for any profession |
-| Built-in company list | The Greenhouse and Ashby feeds work per company; they have no search across companies |
-| Company list kept out of the repo | The repo is public, and the list shows where the owner may apply |
-| Greenhouse and Ashby first | They cover the first companies on the list |
-| No keyword filter before Claude | It could hide good jobs without anyone noticing |
-| Code fetches the jobs, not the LLM | The feeds are public, free and give the full ad text |
-| Google login | The site holds personal data |
-| Repo `career-copilot`, public, COPILOT-N tasks | Portfolio; the history shows how the work was done |
+| Choice                                         | Why                                                                                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Next.js + TypeScript                           | New for the owner's portfolio (React + Node done twice already); asked for in target job ads; one repo, one deploy |
+| Tailwind                                       | Known, fast, common in ads                                                                                         |
+| Postgres                                       | Hosted database; host picked in [COPILOT-7](https://github.com/MartynasDru/career-copilot/issues/7)                |
+| Claude API                                     | Reads jobs, returns skills, a summary, relevant or not, and a reason as checked JSON                               |
+| Relevant / not relevant, no 1-5 score          | The AI is a classifier, so the eval is a simple match rate against the user's grades                               |
+| The AI's verdict isn't shown in the inbox      | Seeing it would influence the grade                                                                                |
+| Grades go into the prompt                      | The AI improves without any model training                                                                         |
+| Eval re-runs the current prompt                | Comparing saved answers would only score old prompts                                                               |
+| Free text preferences, separate from the CV    | A CV shows what you've done, not what you want next; works for any profession                                      |
+| Built-in company list                          | The Greenhouse and Ashby feeds work per company; they have no search across companies                              |
+| Company list kept out of the repo              | The repo is public, and the list shows where the owner may apply                                                   |
+| Greenhouse and Ashby first                     | They cover the first companies on the list                                                                         |
+| No keyword filter before Claude                | It could hide good jobs without anyone noticing                                                                    |
+| Code fetches the jobs, not the LLM             | The feeds are public, free and give the full ad text                                                               |
+| Google login                                   | The site holds personal data                                                                                       |
+| Repo `career-copilot`, public, COPILOT-N tasks | Portfolio; the history shows how the work was done                                                                 |

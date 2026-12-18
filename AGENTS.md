@@ -34,6 +34,7 @@ Example:
 **Where:** Jobs page, next to the filters.
 
 **What:**
+
 - The button opens a form where I paste a link to a job I like.
 - Greenhouse and Ashby links load the ad automatically. For other links, the form asks for the ad text.
 - The job is saved as graded relevant.
