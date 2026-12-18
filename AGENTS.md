@@ -14,7 +14,7 @@ Example: `feat/COPILOT-2-greenhouse-jobs`
 
 ## Workflow
 
-For any task that touches 2 or more files, always start in plan mode: show me the plan and wait until I confirm before changing anything.
+For any task that touches 2 or more files, first show me a plan and wait until I confirm before changing anything.
 
 Always: create branch -> work -> commit -> push branch -> open PR with "Closes #N" -> I review and merge.
 
