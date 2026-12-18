@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getAdText, getJobs, type Job } from "@/lib/greenhouse";
+import { getAd, getJobs, type Job } from "@/lib/greenhouse";
 import { checkJob } from "@/lib/skills";
 
 const BOARD_ID = "anthropic";
@@ -53,8 +53,8 @@ async function JobSkills({ job }: { job: Job }) {
 
   // Caught here, so a failed Claude call doesn't take down the whole list.
   try {
-    const adText = await getAdText(BOARD_ID, job.id);
-    checkedJob = await checkJob(adText, job.title, job.location);
+    const ad = await getAd(BOARD_ID, job.id);
+    checkedJob = await checkJob(ad.text, job.title, job.location);
   } catch (error) {
     console.error(error);
     return <SkillsLine>Couldn&apos;t check this job.</SkillsLine>;

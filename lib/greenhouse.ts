@@ -17,6 +17,12 @@ type GreenhouseReply = {
   }[];
 };
 
+type PayRange = {
+  min_cents: number;
+  max_cents: number;
+  currency_type: string;
+};
+
 /** Gets all open jobs of one company. `boardId` is its name in Greenhouse links. */
 export async function getJobs(boardId: string): Promise<Job[]> {
   const response = await fetch(
@@ -40,10 +46,11 @@ export async function getJobs(boardId: string): Promise<Job[]> {
   }));
 }
 
-/** Gets the full ad of one job as plain text, without any HTML. */
-export async function getAdText(boardId: string, jobId: number) {
+/** Gets the full ad of one job: its text without any HTML, and its salary. */
+export async function getAd(boardId: string, jobId: number) {
+  // Greenhouse only sends the salary when asked with pay_transparency.
   const response = await fetch(
-    `https://boards-api.greenhouse.io/v1/boards/${boardId}/jobs/${jobId}`,
+    `https://boards-api.greenhouse.io/v1/boards/${boardId}/jobs/${jobId}?pay_transparency=true`,
   );
 
   if (!response.ok) {
@@ -52,11 +59,40 @@ export async function getAdText(boardId: string, jobId: number) {
     );
   }
 
-  const reply: { content: string } = await response.json();
+  const reply: { content: string; pay_input_ranges?: PayRange[] } =
+    await response.json();
 
+  return {
+    text: toPlainText(reply.content),
+    salary: formatSalary(reply.pay_input_ranges ?? []),
+  };
+}
+
+/** Returns e.g. "$100,000 – $120,000", or null if the ad states no salary. */
+function formatSalary(ranges: PayRange[]) {
+  if (ranges.length === 0) {
+    return null;
+  }
+
+  // An ad can have several ranges, e.g. one per country.
+  return ranges
+    .map(({ min_cents, max_cents, currency_type }) => {
+      const format = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: currency_type,
+        trailingZeroDisplay: "stripIfInteger", // "$100", but still "$22.50"
+      });
+      const min = format.format(min_cents / 100);
+      const max = format.format(max_cents / 100);
+      return min === max ? min : `${min} – ${max}`;
+    })
+    .join(", ");
+}
+
+function toPlainText(content: string) {
   // Greenhouse sends "&lt;p&gt;" instead of "<p>", so the first pass only
   // restores the tags and the second one turns them into text.
-  const html = convert(reply.content, { wordwrap: false });
+  const html = convert(content, { wordwrap: false });
   return convert(html, {
     wordwrap: false,
     selectors: [
