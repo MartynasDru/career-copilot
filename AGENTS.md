@@ -58,13 +58,6 @@ Work on one subtask at a time. When it is done, show me the changes, ask to comm
 
 Always: create branch -> for each subtask: work -> show me the changes -> commit -> after the last one: push branch -> open PR with "Closes #N" -> I review and merge.
 
-Stop and ask me before each of these steps, one at a time:
-
-1. "Can I commit these changes?"
-2. "Can I move to the next subtask?" Skip this one after the last subtask.
-3. "Can I push the branch?"
-4. "Should I open a PR?" Skip this one if the branch already has an open PR.
-
-If your tool can show a question with options, use it and put "Yes" first, so I can just press Enter. Never do a step before I say yes to it. Confirming a plan is not a yes, and a yes covers only the changes you just showed me.
+Never do a step before I say yes to it. Confirming a plan is not a yes, and a yes covers only the changes you just showed me.
 
 Never commit to main, never merge.
