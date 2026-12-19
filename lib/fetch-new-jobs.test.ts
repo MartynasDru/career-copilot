@@ -1,0 +1,72 @@
+import { beforeEach, expect, test, vi } from "vitest";
+import { fetchNewJobs } from "./fetch-new-jobs";
+
+const { getJobs, getSavedIds, saveJob } = vi.hoisted(() => ({
+  getJobs: vi.fn(),
+  getSavedIds: vi.fn(),
+  saveJob: vi.fn(),
+}));
+
+vi.mock("./greenhouse", () => ({ getJobs }));
+vi.mock("./saved-jobs", () => ({ getSavedIds, saveJob }));
+
+const bluefox = { boardId: "bluefox", company: "Bluefox" };
+
+function makeJob(id: number) {
+  return {
+    id,
+    title: `Job ${id}`,
+    location: "Remote",
+    url: `https://example.com/${id}`,
+    adText: "Bluefox ad",
+    salary: "$100",
+  };
+}
+
+/** The job board ids of the jobs that were sent to the database. */
+function savedNow() {
+  return saveJob.mock.calls.map(([job]) => job.externalId);
+}
+
+beforeEach(() => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  getJobs.mockReset().mockResolvedValue([1, 2, 3].map(makeJob));
+  getSavedIds.mockReset().mockResolvedValue(new Set());
+  saveJob.mockReset();
+});
+
+test("a saved job isn't saved again", async () => {
+  getSavedIds.mockResolvedValue(new Set(["1", "3"]));
+
+  const result = await fetchNewJobs(bluefox);
+
+  expect(savedNow()).toEqual(["2"]);
+  expect(result).toEqual({ alreadySaved: 2, saved: 1, failed: 0 });
+});
+
+test("saves a new job with its full ad", async () => {
+  getJobs.mockResolvedValue([makeJob(1)]);
+
+  await fetchNewJobs(bluefox);
+
+  expect(saveJob).toHaveBeenCalledExactlyOnceWith({
+    company: "Bluefox",
+    externalId: "1",
+    title: "Job 1",
+    location: "Remote",
+    url: "https://example.com/1",
+    adText: "Bluefox ad",
+    salary: "$100",
+  });
+});
+
+test("a job that fails to save doesn't stop the others", async () => {
+  saveJob.mockImplementation(async (job) => {
+    if (job.externalId === "2") throw new Error("database error");
+  });
+
+  const result = await fetchNewJobs(bluefox);
+
+  expect(savedNow()).toEqual(["1", "2", "3"]); // all three were tried
+  expect(result).toEqual({ alreadySaved: 0, saved: 2, failed: 1 });
+});

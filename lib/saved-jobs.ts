@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { answers, jobs, users } from "../drizzle/schema";
 import { db } from "./db";
 import type { checkJob } from "./skills";
@@ -23,15 +23,35 @@ export async function getOwnerId() {
   return owner.id;
 }
 
-/** Returns the job board ids of one company's jobs that already have an answer. */
-export async function getCheckedIds(userId: number, company: string) {
+/** Returns the job board ids of one company's saved jobs. */
+export async function getSavedIds(company: string) {
   const rows = await db
     .select({ externalId: jobs.externalId })
     .from(jobs)
-    .innerJoin(answers, eq(answers.jobId, jobs.id))
-    .where(and(eq(answers.userId, userId), eq(jobs.company, company)));
+    .where(eq(jobs.company, company));
 
   return new Set(rows.map((row) => row.externalId));
+}
+
+/** Returns one company's saved jobs that have no answer for this user. */
+export async function getUncheckedJobs(userId: number, company: string) {
+  return (
+    db
+      .select({
+        id: jobs.id,
+        title: jobs.title,
+        location: jobs.location,
+        adText: jobs.adText,
+      })
+      .from(jobs)
+      // A left join keeps jobs without an answer and leaves their answer empty.
+      .leftJoin(
+        answers,
+        and(eq(answers.jobId, jobs.id), eq(answers.userId, userId)),
+      )
+      .where(and(eq(jobs.company, company), isNull(answers.id)))
+      .orderBy(jobs.id)
+  );
 }
 
 /** Returns every job that has an answer for this user, relevant ones first. */
@@ -60,20 +80,17 @@ export async function getCheckedJobs(userId: number) {
   );
 }
 
-/** Saves a job and returns its id. A job that is already saved gets the latest ad. */
+/** Saves a job. A job that is already saved gets the latest ad. */
 export async function saveJob(job: NewJob) {
   const { title, location, url, adText, salary } = job;
 
-  const [saved] = await db
+  await db
     .insert(jobs)
     .values(job)
     .onConflictDoUpdate({
       target: [jobs.company, jobs.externalId],
       set: { title, location, url, adText, salary },
-    })
-    .returning({ id: jobs.id });
-
-  return saved.id;
+    });
 }
 
 export async function saveAnswer(
