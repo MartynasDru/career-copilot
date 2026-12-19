@@ -5,6 +5,10 @@ export type Job = {
   title: string;
   location: string;
   url: string;
+  /** The full ad, without any HTML. */
+  adText: string;
+  /** E.g. "$100,000 – $120,000", or null if the ad states no salary. */
+  salary: string | null;
 };
 
 // The parts of Greenhouse's reply we use. The real one has more fields.
@@ -14,6 +18,8 @@ type GreenhouseReply = {
     title: string;
     absolute_url: string;
     location: { name: string };
+    content: string;
+    pay_input_ranges?: PayRange[];
   }[];
 };
 
@@ -23,10 +29,12 @@ type PayRange = {
   currency_type: string;
 };
 
-/** Gets all open jobs of one company. `boardId` is its name in Greenhouse links. */
+/** Gets all open jobs of one company with their full ads. `boardId` is its name in Greenhouse links. */
 export async function getJobs(boardId: string): Promise<Job[]> {
+  // Greenhouse only sends the ad text when asked with content, and the salary
+  // with pay_transparency. One request per ad would be refused as too many.
   const response = await fetch(
-    `https://boards-api.greenhouse.io/v1/boards/${boardId}/jobs`,
+    `https://boards-api.greenhouse.io/v1/boards/${boardId}/jobs?content=true&pay_transparency=true`,
   );
 
   // Without this, a broken feed could look like a company with no open jobs.
@@ -43,29 +51,9 @@ export async function getJobs(boardId: string): Promise<Job[]> {
     title: job.title.trim(), // some real titles have stray spaces
     location: job.location.name.trim(),
     url: job.absolute_url,
+    adText: toPlainText(job.content),
+    salary: formatSalary(job.pay_input_ranges ?? []),
   }));
-}
-
-/** Gets the full ad of one job: its text without any HTML, and its salary. */
-export async function getAd(boardId: string, jobId: number) {
-  // Greenhouse only sends the salary when asked with pay_transparency.
-  const response = await fetch(
-    `https://boards-api.greenhouse.io/v1/boards/${boardId}/jobs/${jobId}?pay_transparency=true`,
-  );
-
-  if (!response.ok) {
-    throw new Error(
-      `Greenhouse ad ${jobId} from "${boardId}" failed with status ${response.status}`,
-    );
-  }
-
-  const reply: { content: string; pay_input_ranges?: PayRange[] } =
-    await response.json();
-
-  return {
-    text: toPlainText(reply.content),
-    salary: formatSalary(reply.pay_input_ranges ?? []),
-  };
 }
 
 /** Returns e.g. "$100,000 – $120,000", or null if the ad states no salary. */

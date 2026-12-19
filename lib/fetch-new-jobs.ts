@@ -1,4 +1,4 @@
-import { getAd, getJobs } from "./greenhouse";
+import { getJobs } from "./greenhouse";
 import { runInBatches } from "./run-in-batches";
 import { getSavedIds, saveJob } from "./saved-jobs";
 
@@ -17,15 +17,14 @@ export async function fetchNewJobs({ boardId, company }: Options) {
 
   // A failed job isn't saved, so the next fetch tries it again.
   const failed = await runInBatches(newJobs, async (job) => {
-    const ad = await getAd(boardId, job.id);
     await saveJob({
       company,
       externalId: String(job.id),
       title: job.title,
       location: job.location,
       url: job.url,
-      adText: ad.text,
-      salary: ad.salary,
+      adText: job.adText,
+      salary: job.salary,
     });
   });
 
