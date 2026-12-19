@@ -1,14 +1,13 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { fetchNewJobs } from "./fetch-new-jobs";
 
-const { getAd, getJobs, getSavedIds, saveJob } = vi.hoisted(() => ({
-  getAd: vi.fn(),
+const { getJobs, getSavedIds, saveJob } = vi.hoisted(() => ({
   getJobs: vi.fn(),
   getSavedIds: vi.fn(),
   saveJob: vi.fn(),
 }));
 
-vi.mock("./greenhouse", () => ({ getAd, getJobs }));
+vi.mock("./greenhouse", () => ({ getJobs }));
 vi.mock("./saved-jobs", () => ({ getSavedIds, saveJob }));
 
 const bluefox = { boardId: "bluefox", company: "Bluefox" };
@@ -19,28 +18,29 @@ function makeJob(id: number) {
     title: `Job ${id}`,
     location: "Remote",
     url: `https://example.com/${id}`,
+    adText: "Bluefox ad",
+    salary: "$100",
   };
 }
 
-/** The ids of the jobs whose full ads were downloaded. */
-function downloadedIds() {
-  return getAd.mock.calls.map(([, id]) => id);
+/** The job board ids of the jobs that were sent to the database. */
+function savedNow() {
+  return saveJob.mock.calls.map(([job]) => job.externalId);
 }
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   getJobs.mockReset().mockResolvedValue([1, 2, 3].map(makeJob));
-  getAd.mockReset().mockResolvedValue({ text: "Bluefox ad", salary: "$100" });
   getSavedIds.mockReset().mockResolvedValue(new Set());
   saveJob.mockReset();
 });
 
-test("a saved job isn't downloaded again", async () => {
+test("a saved job isn't saved again", async () => {
   getSavedIds.mockResolvedValue(new Set(["1", "3"]));
 
   const result = await fetchNewJobs(bluefox);
 
-  expect(downloadedIds()).toEqual([2]);
+  expect(savedNow()).toEqual(["2"]);
   expect(result).toEqual({ alreadySaved: 2, saved: 1, failed: 0 });
 });
 
@@ -60,14 +60,13 @@ test("saves a new job with its full ad", async () => {
   });
 });
 
-test("a job whose ad fails to load isn't saved and doesn't stop the others", async () => {
-  getAd.mockImplementation(async (_boardId, id: number) => {
-    if (id === 2) throw new Error("ad not found");
-    return { text: "Bluefox ad", salary: null };
+test("a job that fails to save doesn't stop the others", async () => {
+  saveJob.mockImplementation(async (job) => {
+    if (job.externalId === "2") throw new Error("database error");
   });
 
   const result = await fetchNewJobs(bluefox);
 
-  expect(saveJob.mock.calls.map(([job]) => job.externalId)).toEqual(["1", "3"]);
+  expect(savedNow()).toEqual(["1", "2", "3"]); // all three were tried
   expect(result).toEqual({ alreadySaved: 0, saved: 2, failed: 1 });
 });
