@@ -13,13 +13,13 @@ export async function fetchNewJobs({ boardId, company }: Options) {
     getJobs(boardId),
     getSavedIds(company),
   ]);
-  const newJobs = jobs.filter((job) => !savedIds.has(String(job.id)));
+  const newJobs = jobs.filter((job) => !savedIds.has(job.id));
 
   // A failed job isn't saved, so the next fetch tries it again.
   const failed = await runInBatches(newJobs, async (job) => {
     await saveJob({
       company,
-      externalId: String(job.id),
+      externalId: job.id,
       title: job.title,
       location: job.location,
       url: job.url,

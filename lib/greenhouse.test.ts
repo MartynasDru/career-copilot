@@ -51,7 +51,7 @@ test("turns a Greenhouse reply into jobs with their full ads", async () => {
   );
   expect(jobs).toEqual([
     {
-      id: 1,
+      id: "1",
       title: "Frontend Engineer",
       location: "Vilnius",
       url: "https://example.com/bluefox/jobs/1",
@@ -59,7 +59,7 @@ test("turns a Greenhouse reply into jobs with their full ads", async () => {
       salary: "$100,000 – $120,000",
     },
     {
-      id: 2,
+      id: "2",
       title: "Product Designer",
       location: "Remote",
       url: "https://example.com/bluefox/jobs/2",

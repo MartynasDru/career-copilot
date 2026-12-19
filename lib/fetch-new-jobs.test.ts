@@ -14,7 +14,7 @@ const bluefox = { boardId: "bluefox", company: "Bluefox" };
 
 function makeJob(id: number) {
   return {
-    id,
+    id: String(id),
     title: `Job ${id}`,
     location: "Remote",
     url: `https://example.com/${id}`,

@@ -1,15 +1,5 @@
 import { convert } from "html-to-text";
-
-export type Job = {
-  id: number;
-  title: string;
-  location: string;
-  url: string;
-  /** The full ad, without any HTML. */
-  adText: string;
-  /** E.g. "$100,000 – $120,000", or null if the ad states no salary. */
-  salary: string | null;
-};
+import { formatRange, toPlainText, type Job } from "./job";
 
 // The parts of Greenhouse's reply we use. The real one has more fields.
 type GreenhouseReply = {
@@ -47,11 +37,11 @@ export async function getJobs(boardId: string): Promise<Job[]> {
   const reply: GreenhouseReply = await response.json();
 
   return reply.jobs.map((job) => ({
-    id: job.id,
+    id: String(job.id),
     title: job.title.trim(), // some real titles have stray spaces
     location: job.location.name.trim(),
     url: job.absolute_url,
-    adText: toPlainText(job.content),
+    adText: toPlainText(restoreTags(job.content)),
     salary: formatSalary(job.pay_input_ranges ?? []),
   }));
 }
@@ -64,34 +54,13 @@ function formatSalary(ranges: PayRange[]) {
 
   // An ad can have several ranges, e.g. one per country.
   return ranges
-    .map(({ min_cents, max_cents, currency_type }) => {
-      const format = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: currency_type,
-        trailingZeroDisplay: "stripIfInteger", // "$100", but still "$22.50"
-      });
-      const min = format.format(min_cents / 100);
-      const max = format.format(max_cents / 100);
-      return min === max ? min : `${min} – ${max}`;
-    })
+    .map(({ min_cents, max_cents, currency_type }) =>
+      formatRange(min_cents / 100, max_cents / 100, currency_type),
+    )
     .join(", ");
 }
 
-function toPlainText(content: string) {
-  // Greenhouse sends "&lt;p&gt;" instead of "<p>", so the first pass only
-  // restores the tags and the second one turns them into text.
-  const html = convert(content, { wordwrap: false });
-  return convert(html, {
-    wordwrap: false,
-    selectors: [
-      { selector: "a", options: { ignoreHref: true } },
-      { selector: "img", format: "skip" },
-      // Headings are written in capitals by default, which would turn
-      // "TypeScript" into "TYPESCRIPT".
-      ...["h1", "h2", "h3", "h4", "h5", "h6"].map((selector) => ({
-        selector,
-        options: { uppercase: false },
-      })),
-    ],
-  });
+/** Greenhouse sends "&lt;p&gt;" instead of "<p>". This turns it back into normal HTML. */
+function restoreTags(content: string) {
+  return convert(content, { wordwrap: false });
 }
