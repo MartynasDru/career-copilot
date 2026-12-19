@@ -24,6 +24,26 @@ export const users = pgTable("users", {
     .notNull(),
 });
 
+/** The companies whose jobs we fetch. Shared by all users, so there is no user_id. */
+export const companies = pgTable("companies", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity({
+    name: "companies_id_seq",
+    startWith: 1,
+    increment: 1,
+    minValue: 1,
+    maxValue: 2147483647,
+    cache: 1,
+  }),
+  // Jobs are saved under this name, so two companies can't share one.
+  name: text().notNull().unique("companies_name_key"),
+  board: text({ enum: ["greenhouse", "ashby"] }).notNull(),
+  /** The company's name in its job board links, e.g. "bluefox". */
+  boardId: text("board_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+});
+
 export const jobs = pgTable(
   "jobs",
   {
