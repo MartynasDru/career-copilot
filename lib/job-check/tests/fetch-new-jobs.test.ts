@@ -1,20 +1,28 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { fetchNewJobs } from "./fetch-new-jobs";
+import { fetchNewJobs } from "../fetch-new-jobs";
 
-const { getJobs, getSavedIds, saveJob } = vi.hoisted(() => ({
-  getJobs: vi.fn(),
-  getSavedIds: vi.fn(),
-  saveJob: vi.fn(),
-}));
+const { getAshbyJobs, getGreenhouseJobs, getSavedJobIds, saveJob } = vi.hoisted(
+  () => ({
+    getAshbyJobs: vi.fn(),
+    getGreenhouseJobs: vi.fn(),
+    getSavedJobIds: vi.fn(),
+    saveJob: vi.fn(),
+  }),
+);
 
-vi.mock("./greenhouse", () => ({ getJobs }));
-vi.mock("./saved-jobs", () => ({ getSavedIds, saveJob }));
+vi.mock("../../job-boards/ashby", () => ({ getAshbyJobs }));
+vi.mock("../../job-boards/greenhouse", () => ({ getGreenhouseJobs }));
+vi.mock("../../database/jobs", () => ({ getSavedJobIds, saveJob }));
 
-const bluefox = { boardId: "bluefox", company: "Bluefox" };
+const bluefox = {
+  name: "Bluefox",
+  board: "greenhouse",
+  boardId: "bluefox",
+} as const;
 
 function makeJob(id: number) {
   return {
-    id,
+    id: String(id),
     title: `Job ${id}`,
     location: "Remote",
     url: `https://example.com/${id}`,
@@ -30,13 +38,14 @@ function savedNow() {
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
-  getJobs.mockReset().mockResolvedValue([1, 2, 3].map(makeJob));
-  getSavedIds.mockReset().mockResolvedValue(new Set());
+  getAshbyJobs.mockReset().mockResolvedValue([]);
+  getGreenhouseJobs.mockReset().mockResolvedValue([1, 2, 3].map(makeJob));
+  getSavedJobIds.mockReset().mockResolvedValue(new Set());
   saveJob.mockReset();
 });
 
 test("a saved job isn't saved again", async () => {
-  getSavedIds.mockResolvedValue(new Set(["1", "3"]));
+  getSavedJobIds.mockResolvedValue(new Set(["1", "3"]));
 
   const result = await fetchNewJobs(bluefox);
 
@@ -45,7 +54,7 @@ test("a saved job isn't saved again", async () => {
 });
 
 test("saves a new job with its full ad", async () => {
-  getJobs.mockResolvedValue([makeJob(1)]);
+  getGreenhouseJobs.mockResolvedValue([makeJob(1)]);
 
   await fetchNewJobs(bluefox);
 
@@ -58,6 +67,19 @@ test("saves a new job with its full ad", async () => {
     adText: "Bluefox ad",
     salary: "$100",
   });
+});
+
+test("reads each company's own job board", async () => {
+  await fetchNewJobs(bluefox);
+
+  expect(getGreenhouseJobs).toHaveBeenCalledExactlyOnceWith("bluefox");
+  expect(getAshbyJobs).not.toHaveBeenCalled();
+
+  getGreenhouseJobs.mockClear();
+  await fetchNewJobs({ name: "Redowl", board: "ashby", boardId: "redowl" });
+
+  expect(getAshbyJobs).toHaveBeenCalledExactlyOnceWith("redowl");
+  expect(getGreenhouseJobs).not.toHaveBeenCalled();
 });
 
 test("a job that fails to save doesn't stop the others", async () => {

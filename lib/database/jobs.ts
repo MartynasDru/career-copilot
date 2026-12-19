@@ -1,30 +1,15 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { answers, jobs, users } from "../drizzle/schema";
+import { answers, jobs } from "../../drizzle/schema";
 import { db } from "./db";
-import type { checkJob } from "./skills";
+import type { askClaudeAboutJob } from "../job-check/ask-claude";
 
 type NewJob = typeof jobs.$inferInsert;
-type Answer = Awaited<ReturnType<typeof checkJob>>;
+type Answer = Awaited<ReturnType<typeof askClaudeAboutJob>>;
 
 export type CheckedJob = Awaited<ReturnType<typeof getCheckedJobs>>[number];
 
-/** Temporary: login replaces this in COPILOT-17. Until then there is one user, the owner. */
-export async function getOwnerId() {
-  const [owner] = await db
-    .select({ id: users.id })
-    .from(users)
-    .orderBy(users.id)
-    .limit(1);
-
-  if (!owner) {
-    throw new Error("The users table is empty. Add yourself as the first row.");
-  }
-
-  return owner.id;
-}
-
 /** Returns the job board ids of one company's saved jobs. */
-export async function getSavedIds(company: string) {
+export async function getSavedJobIds(company: string) {
   const rows = await db
     .select({ externalId: jobs.externalId })
     .from(jobs)

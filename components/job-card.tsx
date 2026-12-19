@@ -1,4 +1,4 @@
-import type { CheckedJob } from "@/lib/saved-jobs";
+import type { CheckedJob } from "@/lib/database/jobs";
 import { SkillPill } from "./skill-pill";
 
 export function JobCard({ job }: { job: CheckedJob }) {

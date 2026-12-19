@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { getJobs } from "./greenhouse";
+import { getGreenhouseJobs } from "../greenhouse";
 
 // Replaces the real fetch, so tests never use the network.
 function fakeFetch(response: Response) {
@@ -44,14 +44,14 @@ test("turns a Greenhouse reply into jobs with their full ads", async () => {
     }),
   );
 
-  const jobs = await getJobs("bluefox");
+  const jobs = await getGreenhouseJobs("bluefox");
 
   expect(fetchMock).toHaveBeenCalledWith(
     "https://boards-api.greenhouse.io/v1/boards/bluefox/jobs?content=true&pay_transparency=true",
   );
   expect(jobs).toEqual([
     {
-      id: 1,
+      id: "1",
       title: "Frontend Engineer",
       location: "Vilnius",
       url: "https://example.com/bluefox/jobs/1",
@@ -59,7 +59,7 @@ test("turns a Greenhouse reply into jobs with their full ads", async () => {
       salary: "$100,000 – $120,000",
     },
     {
-      id: 2,
+      id: "2",
       title: "Product Designer",
       location: "Remote",
       url: "https://example.com/bluefox/jobs/2",
@@ -72,7 +72,7 @@ test("turns a Greenhouse reply into jobs with their full ads", async () => {
 test("throws when the feed fails, instead of returning no jobs", async () => {
   fakeFetch(new Response("Not found", { status: 404 }));
 
-  await expect(getJobs("bluefox")).rejects.toThrow(
+  await expect(getGreenhouseJobs("bluefox")).rejects.toThrow(
     'Greenhouse feed "bluefox" failed with status 404',
   );
 });
@@ -91,7 +91,7 @@ test("turns an ad's escaped HTML into plain text", async () => {
     }),
   );
 
-  const [job] = await getJobs("bluefox");
+  const [job] = await getGreenhouseJobs("bluefox");
 
   expect(job.adText.split(/\n+/)).toEqual([
     "About TypeScript",
@@ -129,7 +129,7 @@ test.each([
     Response.json({ jobs: [makeReplyJob({ pay_input_ranges: ranges })] }),
   );
 
-  const [job] = await getJobs("bluefox");
+  const [job] = await getGreenhouseJobs("bluefox");
 
   expect(job.salary).toBe(salary);
 });

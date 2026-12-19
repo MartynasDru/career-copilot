@@ -1,6 +1,6 @@
 # Career Copilot: product brief
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 ## Pitch
 
@@ -63,7 +63,7 @@ The built-in list holds each company's name, job board and board ID. Inside the 
 - There is no limit on jobs per check. The cost is accepted on purpose; the number of selected companies controls it.
 - The open page asks the server for one small batch after another, because Vercel limits how long a server function can run. Each result is saved as it arrives. Closing the page pauses the check, and it continues the next time the app is opened, even on the same day.
 - The user sees only "Looking for new jobs…", with no check buttons.
-- `npm run check` runs the same check from the terminal. It is a developer tool and can be limited, e.g. to 20 jobs.
+- `npm run check` runs the same check from the terminal. It is a developer tool and can be limited, e.g. to 20 jobs per company.
 
 ### Inbox and job list
 
@@ -118,8 +118,6 @@ Tasks live in [GitHub issues](https://github.com/MartynasDru/career-copilot/issu
 The repo is public and holds only code. Personal data lives in the database, keys in environment variables, and the site is behind login. The CV, preferences and company list start as files in `data/`, which is git-ignored.
 
 Never name target companies in code, tests, docs, commits, issues or PRs. Tests use made-up names like "Bluefox".
-
-One exception: Anthropic's public feed is the example in [COPILOT-2](https://github.com/MartynasDru/career-copilot/issues/2), until the company list replaces it in [COPILOT-8](https://github.com/MartynasDru/career-copilot/issues/8).
 
 ## Later phases (not in MVP)
 

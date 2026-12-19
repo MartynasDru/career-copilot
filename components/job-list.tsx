@@ -1,5 +1,6 @@
 import { connection } from "next/server";
-import { getCheckedJobs, getOwnerId } from "@/lib/saved-jobs";
+import { getCheckedJobs } from "@/lib/database/jobs";
+import { getOwnerId } from "@/lib/database/users";
 import { JobCard } from "./job-card";
 
 // Runs on the server, so it can wait for the jobs without useEffect.

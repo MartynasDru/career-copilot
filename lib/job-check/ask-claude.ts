@@ -62,7 +62,7 @@ const systemPrompt = `
     Neutral summary is short 1-2 sentences about a job role, level, location, requirements without mentioning users compatibility with position.
 `;
 
-export async function checkJob(
+export async function askClaudeAboutJob(
   adText: string,
   title: string,
   location: string,

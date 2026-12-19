@@ -1,6 +1,6 @@
 import path from "node:path";
 import { beforeEach, expect, test, vi } from "vitest";
-import { getProfile } from "./profile";
+import { getProfile } from "../profile";
 
 const { readFile } = vi.hoisted(() => ({ readFile: vi.fn() }));
 

@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { checkJob } from "./skills";
+import { askClaudeAboutJob } from "../ask-claude";
 
 // vi.mock runs before everything else in this file, so the fake it uses
 // has to be created with vi.hoisted.
@@ -13,7 +13,7 @@ vi.mock("@anthropic-ai/sdk", () => ({
 }));
 
 // Replaces the real profile, so tests never read the personal files.
-vi.mock("./profile", () => ({
+vi.mock("../profile", () => ({
   getProfile: async () => ({
     cv: "Frontend engineer, React and TypeScript",
     preferences: "Remote roles",
@@ -35,7 +35,7 @@ test("sends the job and the profile to Claude and returns its answer", async () 
   };
   parse.mockResolvedValue({ parsed_output: answer });
 
-  const result = await checkJob(
+  const result = await askClaudeAboutJob(
     "Bluefox needs React and TypeScript.",
     "Frontend Engineer",
     "Vilnius",
@@ -64,7 +64,7 @@ test("returns every failed check of a rejected job", async () => {
   parse.mockResolvedValue({ parsed_output: answer });
 
   expect(
-    await checkJob("Bluefox is hiring.", "Accountant", "New York"),
+    await askClaudeAboutJob("Bluefox is hiring.", "Accountant", "New York"),
   ).toEqual(answer);
 });
 
@@ -72,6 +72,6 @@ test("throws when Claude's reply can't be read, instead of returning no answer",
   parse.mockResolvedValue({ parsed_output: null });
 
   await expect(
-    checkJob("Bluefox is hiring.", "Accountant", "New York"),
+    askClaudeAboutJob("Bluefox is hiring.", "Accountant", "New York"),
   ).rejects.toThrow("Claude failed to check this job ad");
 });

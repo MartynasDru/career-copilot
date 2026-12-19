@@ -10,7 +10,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check": "tsx --env-file=.env.local scripts/check.ts"
+    "check": "tsx --env-file=.env.local scripts/check.ts",
+    "companies": "tsx --env-file=.env.local scripts/companies.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
