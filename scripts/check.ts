@@ -1,6 +1,8 @@
 import { parseArgs } from "node:util";
-import { checkNewJobs } from "../lib/check-new-jobs";
+import { checkJobs } from "../lib/check-jobs";
 import { db } from "../lib/db";
+import { fetchNewJobs } from "../lib/fetch-new-jobs";
+import { getOwnerId } from "../lib/saved-jobs";
 
 // Temporary: the company list replaces these in COPILOT-8.
 const BOARD_ID = "anthropic";
@@ -17,16 +19,18 @@ if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
 
 async function main() {
   try {
+    console.log("Fetching jobs…");
+    const fetched = await fetchNewJobs({ boardId: BOARD_ID, company: COMPANY });
+    console.log(`Skipped, already saved: ${fetched.alreadySaved}`);
+    console.log(`Saved now: ${fetched.saved}`);
+    console.log(`Failed, will be tried again: ${fetched.failed}`);
+
     console.log("Checking jobs…");
-    const result = await checkNewJobs({
-      boardId: BOARD_ID,
-      company: COMPANY,
-      limit,
-    });
-    console.log(`Skipped, already checked: ${result.alreadyChecked}`);
+    const userId = await getOwnerId();
+    const result = await checkJobs({ userId, company: COMPANY, limit });
     console.log(`Checked now: ${result.checked}`);
     console.log(`Failed, will be tried again: ${result.failed}`);
-    console.log(`New jobs left for the next check: ${result.left}`);
+    console.log(`Left for the next check: ${result.left}`);
   } finally {
     // An open database connection would keep the command running.
     await db.$client.end();
