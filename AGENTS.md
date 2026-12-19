@@ -48,6 +48,10 @@ Example:
 **Tests:** Greenhouse and Ashby links are recognised; other links ask for the text.
 ```
 
+## Tests
+
+Put tests in a `tests` folder next to the code they cover, e.g. `lib/database/tests/companies.test.ts`.
+
 ## Workflow
 
 For any task that touches 2 or more files, first show me a plan and wait until I confirm before changing anything.
