@@ -1,4 +1,4 @@
-import { formatRange, toPlainText, type Job } from "./job";
+import { formatPayRange, toPlainText, type Job } from "./job";
 
 // The parts of Ashby's reply we use. The real one has more fields.
 type AshbyReply = {
@@ -26,7 +26,7 @@ type PayPart = {
 type AshbyJob = AshbyReply["jobs"][number];
 
 /** Gets all open jobs of one company with their full ads. `boardId` is its name in Ashby links. */
-export async function getJobs(boardId: string): Promise<Job[]> {
+export async function getAshbyJobs(boardId: string): Promise<Job[]> {
   // Ashby only sends the salary when asked with includeCompensation.
   const response = await fetch(
     `https://api.ashbyhq.com/posting-api/job-board/${boardId}?includeCompensation=true`,
@@ -87,7 +87,7 @@ function formatSalary(parts: PayPart[]) {
       return [];
     }
 
-    const range = formatRange(minValue, maxValue, currencyCode);
+    const range = formatPayRange(minValue, maxValue, currencyCode);
 
     // Yearly pay has no ending, the same as in Greenhouse jobs.
     return interval === "1 YEAR"

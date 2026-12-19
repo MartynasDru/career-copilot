@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { getJobs } from "./ashby";
+import { getAshbyJobs } from "../ashby";
 
 // Replaces the real fetch, so tests never use the network.
 function fakeFetch(response: Response) {
@@ -59,7 +59,7 @@ test("turns an Ashby reply into jobs with their full ads", async () => {
     }),
   );
 
-  const jobs = await getJobs("redowl");
+  const jobs = await getAshbyJobs("redowl");
 
   expect(fetchMock).toHaveBeenCalledWith(
     "https://api.ashbyhq.com/posting-api/job-board/redowl?includeCompensation=true",
@@ -79,7 +79,7 @@ test("turns an Ashby reply into jobs with their full ads", async () => {
 test("throws when the feed fails, instead of returning no jobs", async () => {
   fakeFetch(new Response("Not found", { status: 404 }));
 
-  await expect(getJobs("redowl")).rejects.toThrow(
+  await expect(getAshbyJobs("redowl")).rejects.toThrow(
     'Ashby feed "redowl" failed with status 404',
   );
 });
@@ -87,7 +87,7 @@ test("throws when the feed fails, instead of returning no jobs", async () => {
 test("skips jobs the company has hidden", async () => {
   fakeFetch(Response.json({ jobs: [makeReplyJob({ isListed: false })] }));
 
-  expect(await getJobs("redowl")).toEqual([]);
+  expect(await getAshbyJobs("redowl")).toEqual([]);
 });
 
 test.each([
@@ -117,7 +117,7 @@ test.each([
 ])("reads the location of $name", async ({ fields, location }) => {
   fakeFetch(Response.json({ jobs: [makeReplyJob(fields)] }));
 
-  const [job] = await getJobs("redowl");
+  const [job] = await getAshbyJobs("redowl");
 
   expect(job.location).toBe(location);
 });
@@ -144,7 +144,7 @@ test.each([
     }),
   );
 
-  const [job] = await getJobs("redowl");
+  const [job] = await getAshbyJobs("redowl");
 
   expect(job.salary).toBe(salary);
 });

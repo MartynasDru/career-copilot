@@ -1,5 +1,5 @@
 import { convert } from "html-to-text";
-import { formatRange, toPlainText, type Job } from "./job";
+import { formatPayRange, toPlainText, type Job } from "./job";
 
 // The parts of Greenhouse's reply we use. The real one has more fields.
 type GreenhouseReply = {
@@ -20,7 +20,7 @@ type PayRange = {
 };
 
 /** Gets all open jobs of one company with their full ads. `boardId` is its name in Greenhouse links. */
-export async function getJobs(boardId: string): Promise<Job[]> {
+export async function getGreenhouseJobs(boardId: string): Promise<Job[]> {
   // Greenhouse only sends the ad text when asked with content, and the salary
   // with pay_transparency. One request per ad would be refused as too many.
   const response = await fetch(
@@ -55,7 +55,7 @@ function formatSalary(ranges: PayRange[]) {
   // An ad can have several ranges, e.g. one per country.
   return ranges
     .map(({ min_cents, max_cents, currency_type }) =>
-      formatRange(min_cents / 100, max_cents / 100, currency_type),
+      formatPayRange(min_cents / 100, max_cents / 100, currency_type),
     )
     .join(", ");
 }

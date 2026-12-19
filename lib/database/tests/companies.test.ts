@@ -1,8 +1,8 @@
 import { expect, test, vi } from "vitest";
-import { parseCompanies } from "./companies";
+import { parseCompanies } from "../companies";
 
 // Tests never connect to the real database.
-vi.mock("./db", () => ({ db: {} }));
+vi.mock("../db", () => ({ db: {} }));
 
 const bluefox = { name: "Bluefox", board: "greenhouse", boardId: "bluefox" };
 const redowl = { name: "Redowl", board: "ashby", boardId: "redowl-careers" };

@@ -1,8 +1,8 @@
 import { parseArgs } from "node:util";
-import { checkJobs } from "../lib/check-jobs";
-import { db } from "../lib/db";
-import { fetchNewJobs } from "../lib/fetch-new-jobs";
-import { getOwnerId } from "../lib/saved-jobs";
+import { checkJobs } from "../lib/job-check/check-jobs";
+import { db } from "../lib/database/db";
+import { fetchNewJobs } from "../lib/job-check/fetch-new-jobs";
+import { getOwnerId } from "../lib/database/users";
 
 // Temporary: the company list replaces these in COPILOT-8.
 const BOARD_ID = "anthropic";

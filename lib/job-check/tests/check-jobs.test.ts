@@ -1,14 +1,14 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { checkJobs } from "./check-jobs";
+import { checkJobs } from "../check-jobs";
 
-const { checkJob, getUncheckedJobs, saveAnswer } = vi.hoisted(() => ({
-  checkJob: vi.fn(),
+const { askClaudeAboutJob, getUncheckedJobs, saveAnswer } = vi.hoisted(() => ({
+  askClaudeAboutJob: vi.fn(),
   getUncheckedJobs: vi.fn(),
   saveAnswer: vi.fn(),
 }));
 
-vi.mock("./skills", () => ({ checkJob }));
-vi.mock("./saved-jobs", () => ({ getUncheckedJobs, saveAnswer }));
+vi.mock("../ask-claude", () => ({ askClaudeAboutJob }));
+vi.mock("../../database/jobs", () => ({ getUncheckedJobs, saveAnswer }));
 
 const options = { userId: 1, company: "Bluefox" };
 const answer = { relevant: true };
@@ -23,14 +23,14 @@ function makeJob(id: number) {
 
 /** The titles of the jobs that were sent to Claude. */
 function sentToClaude() {
-  return checkJob.mock.calls.map(([, title]) => title);
+  return askClaudeAboutJob.mock.calls.map(([, title]) => title);
 }
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   savedJobs = [1, 2, 3].map(makeJob);
   answered = new Set();
-  checkJob.mockReset().mockResolvedValue(answer);
+  askClaudeAboutJob.mockReset().mockResolvedValue(answer);
   getUncheckedJobs
     .mockReset()
     .mockImplementation(async (userId: number) =>
@@ -45,7 +45,7 @@ beforeEach(() => {
 
 test("an answered job isn't sent to Claude again", async () => {
   await checkJobs(options);
-  checkJob.mockClear();
+  askClaudeAboutJob.mockClear();
   savedJobs.push(makeJob(4));
 
   const result = await checkJobs(options);
@@ -56,7 +56,7 @@ test("an answered job isn't sent to Claude again", async () => {
 
 test("a job answered for one user is still checked for another", async () => {
   await checkJobs(options);
-  checkJob.mockClear();
+  askClaudeAboutJob.mockClear();
 
   await checkJobs({ ...options, userId: 2 });
 
@@ -68,7 +68,11 @@ test("sends the saved ad to Claude and saves the answer for the user", async () 
 
   await checkJobs(options);
 
-  expect(checkJob).toHaveBeenCalledExactlyOnceWith("Ad 1", "Job 1", "Remote");
+  expect(askClaudeAboutJob).toHaveBeenCalledExactlyOnceWith(
+    "Ad 1",
+    "Job 1",
+    "Remote",
+  );
   expect(saveAnswer).toHaveBeenCalledExactlyOnceWith(1, 1, answer);
 });
 
@@ -86,12 +90,12 @@ test("checks every job when there are more than fit in one batch", async () => {
 
   const result = await checkJobs(options);
 
-  expect(checkJob).toHaveBeenCalledTimes(25);
+  expect(askClaudeAboutJob).toHaveBeenCalledTimes(25);
   expect(result.checked).toBe(25);
 });
 
 test("a failed job gets no answer and doesn't stop the others", async () => {
-  checkJob.mockImplementation(async (_text, title: string) => {
+  askClaudeAboutJob.mockImplementation(async (_text, title: string) => {
     if (title === "Job 2") throw new Error("broken reply");
     return answer;
   });

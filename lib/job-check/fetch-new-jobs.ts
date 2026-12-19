@@ -1,6 +1,6 @@
-import { getJobs } from "./greenhouse";
+import { getGreenhouseJobs } from "../job-boards/greenhouse";
 import { runInBatches } from "./run-in-batches";
-import { getSavedIds, saveJob } from "./saved-jobs";
+import { getSavedJobIds, saveJob } from "../database/jobs";
 
 type Options = {
   boardId: string;
@@ -10,8 +10,8 @@ type Options = {
 /** Saves one company's new jobs with their full ads. They are shared by all users. */
 export async function fetchNewJobs({ boardId, company }: Options) {
   const [jobs, savedIds] = await Promise.all([
-    getJobs(boardId),
-    getSavedIds(company),
+    getGreenhouseJobs(boardId),
+    getSavedJobIds(company),
   ]);
   const newJobs = jobs.filter((job) => !savedIds.has(job.id));
 

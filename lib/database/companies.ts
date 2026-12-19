@@ -1,6 +1,6 @@
 import { notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import { companies } from "../drizzle/schema";
+import { companies } from "../../drizzle/schema";
 import { db } from "./db";
 
 const CompanyList = z
@@ -34,7 +34,7 @@ export function parseCompanies(text: string): Company[] {
 }
 
 /** Makes the companies table match the list. Jobs of a removed company stay saved. */
-export async function saveCompanies(list: Company[]) {
+export async function syncCompanies(list: Company[]) {
   // In a transaction either both steps are saved or neither is.
   return db.transaction(async (tx) => {
     const removed = await tx

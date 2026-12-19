@@ -1,14 +1,14 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { fetchNewJobs } from "./fetch-new-jobs";
+import { fetchNewJobs } from "../fetch-new-jobs";
 
-const { getJobs, getSavedIds, saveJob } = vi.hoisted(() => ({
-  getJobs: vi.fn(),
-  getSavedIds: vi.fn(),
+const { getGreenhouseJobs, getSavedJobIds, saveJob } = vi.hoisted(() => ({
+  getGreenhouseJobs: vi.fn(),
+  getSavedJobIds: vi.fn(),
   saveJob: vi.fn(),
 }));
 
-vi.mock("./greenhouse", () => ({ getJobs }));
-vi.mock("./saved-jobs", () => ({ getSavedIds, saveJob }));
+vi.mock("../../job-boards/greenhouse", () => ({ getGreenhouseJobs }));
+vi.mock("../../database/jobs", () => ({ getSavedJobIds, saveJob }));
 
 const bluefox = { boardId: "bluefox", company: "Bluefox" };
 
@@ -30,13 +30,13 @@ function savedNow() {
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
-  getJobs.mockReset().mockResolvedValue([1, 2, 3].map(makeJob));
-  getSavedIds.mockReset().mockResolvedValue(new Set());
+  getGreenhouseJobs.mockReset().mockResolvedValue([1, 2, 3].map(makeJob));
+  getSavedJobIds.mockReset().mockResolvedValue(new Set());
   saveJob.mockReset();
 });
 
 test("a saved job isn't saved again", async () => {
-  getSavedIds.mockResolvedValue(new Set(["1", "3"]));
+  getSavedJobIds.mockResolvedValue(new Set(["1", "3"]));
 
   const result = await fetchNewJobs(bluefox);
 
@@ -45,7 +45,7 @@ test("a saved job isn't saved again", async () => {
 });
 
 test("saves a new job with its full ad", async () => {
-  getJobs.mockResolvedValue([makeJob(1)]);
+  getGreenhouseJobs.mockResolvedValue([makeJob(1)]);
 
   await fetchNewJobs(bluefox);
 

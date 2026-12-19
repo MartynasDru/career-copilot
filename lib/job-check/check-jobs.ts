@@ -1,6 +1,6 @@
 import { runInBatches } from "./run-in-batches";
-import { getUncheckedJobs, saveAnswer } from "./saved-jobs";
-import { checkJob } from "./skills";
+import { getUncheckedJobs, saveAnswer } from "../database/jobs";
+import { askClaudeAboutJob } from "./ask-claude";
 
 type Options = {
   userId: number;
@@ -16,7 +16,7 @@ export async function checkJobs({ userId, company, limit }: Options) {
 
   // A failed job gets no answer, so the next check tries it again.
   const failed = await runInBatches(jobsToCheck, async (job) => {
-    const answer = await checkJob(job.adText, job.title, job.location);
+    const answer = await askClaudeAboutJob(job.adText, job.title, job.location);
     await saveAnswer(userId, job.id, answer);
   });
 

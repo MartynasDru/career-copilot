@@ -13,7 +13,7 @@ export type Job = {
 };
 
 /** Returns e.g. "$100,000 – $120,000", or one amount if both are the same. */
-export function formatRange(min: number, max: number, currency: string) {
+export function formatPayRange(min: number, max: number, currency: string) {
   const format = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
