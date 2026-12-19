@@ -18,7 +18,7 @@ const CompanyList = z
     "Two companies have the same name",
   );
 
-type Company = z.infer<typeof CompanyList>[number];
+export type Company = z.infer<typeof CompanyList>[number];
 
 /** Turns the text of data/companies.json into a list, or throws if something in it is wrong. */
 export function parseCompanies(text: string): Company[] {
@@ -31,6 +31,18 @@ export function parseCompanies(text: string): Company[] {
   }
 
   return result.data;
+}
+
+/** Returns every company in the table. */
+export async function getCompanies(): Promise<Company[]> {
+  return db
+    .select({
+      name: companies.name,
+      board: companies.board,
+      boardId: companies.boardId,
+    })
+    .from(companies)
+    .orderBy(companies.id);
 }
 
 /** Makes the companies table match the list. Jobs of a removed company stay saved. */
