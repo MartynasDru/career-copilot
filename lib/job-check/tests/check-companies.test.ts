@@ -1,13 +1,17 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { checkCompanies } from "../check-companies";
 
-const { getCompanies, fetchNewJobs, checkJobs } = vi.hoisted(() => ({
-  getCompanies: vi.fn(),
-  fetchNewJobs: vi.fn(),
-  checkJobs: vi.fn(),
-}));
+const { addCloseMisses, getCompanies, fetchNewJobs, checkJobs } = vi.hoisted(
+  () => ({
+    addCloseMisses: vi.fn(),
+    getCompanies: vi.fn(),
+    fetchNewJobs: vi.fn(),
+    checkJobs: vi.fn(),
+  }),
+);
 
 vi.mock("../../database/companies", () => ({ getCompanies }));
+vi.mock("../add-close-misses", () => ({ addCloseMisses }));
 vi.mock("../fetch-new-jobs", () => ({ fetchNewJobs }));
 vi.mock("../check-jobs", () => ({ checkJobs }));
 
@@ -17,6 +21,7 @@ const redowl = { name: "Redowl", board: "ashby", boardId: "redowl" };
 beforeEach(() => {
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
+  addCloseMisses.mockReset().mockResolvedValue(0);
   getCompanies.mockReset().mockResolvedValue([bluefox, redowl]);
   fetchNewJobs
     .mockReset()
@@ -52,5 +57,14 @@ test("says what to do when there are no companies", async () => {
 
   await expect(checkCompanies({ userId: 1 })).rejects.toThrow(
     "Run `npm run companies` first",
+  );
+});
+
+test("adds close misses once, after every company is checked", async () => {
+  await checkCompanies({ userId: 1 });
+
+  expect(addCloseMisses).toHaveBeenCalledExactlyOnceWith(1);
+  expect(addCloseMisses.mock.invocationCallOrder[0]).toBeGreaterThan(
+    checkJobs.mock.invocationCallOrder[1],
   );
 });

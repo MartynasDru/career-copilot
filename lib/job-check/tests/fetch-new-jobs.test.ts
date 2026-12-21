@@ -1,18 +1,27 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { fetchNewJobs } from "../fetch-new-jobs";
 
-const { getAshbyJobs, getGreenhouseJobs, getSavedJobIds, saveJob } = vi.hoisted(
-  () => ({
-    getAshbyJobs: vi.fn(),
-    getGreenhouseJobs: vi.fn(),
-    getSavedJobIds: vi.fn(),
-    saveJob: vi.fn(),
-  }),
-);
+const {
+  getAshbyJobs,
+  getGreenhouseJobs,
+  getSavedJobIds,
+  saveJob,
+  updateTakenDownJobs,
+} = vi.hoisted(() => ({
+  getAshbyJobs: vi.fn(),
+  getGreenhouseJobs: vi.fn(),
+  getSavedJobIds: vi.fn(),
+  saveJob: vi.fn(),
+  updateTakenDownJobs: vi.fn(),
+}));
 
 vi.mock("../../job-boards/ashby", () => ({ getAshbyJobs }));
 vi.mock("../../job-boards/greenhouse", () => ({ getGreenhouseJobs }));
-vi.mock("../../database/jobs", () => ({ getSavedJobIds, saveJob }));
+vi.mock("../../database/jobs", () => ({
+  getSavedJobIds,
+  saveJob,
+  updateTakenDownJobs,
+}));
 
 const bluefox = {
   name: "Bluefox",
@@ -42,6 +51,7 @@ beforeEach(() => {
   getGreenhouseJobs.mockReset().mockResolvedValue([1, 2, 3].map(makeJob));
   getSavedJobIds.mockReset().mockResolvedValue(new Set());
   saveJob.mockReset();
+  updateTakenDownJobs.mockReset();
 });
 
 test("a saved job isn't saved again", async () => {
@@ -91,4 +101,24 @@ test("a job that fails to save doesn't stop the others", async () => {
 
   expect(savedNow()).toEqual(["1", "2", "3"]); // all three were tried
   expect(result).toEqual({ alreadySaved: 0, saved: 2, failed: 1 });
+});
+
+test("compares saved jobs with all jobs in the feed", async () => {
+  getSavedJobIds.mockResolvedValue(new Set(["1", "9"]));
+
+  await fetchNewJobs(bluefox);
+
+  expect(updateTakenDownJobs).toHaveBeenCalledExactlyOnceWith("Bluefox", [
+    "1",
+    "2",
+    "3",
+  ]);
+});
+
+test("a feed that fails to load doesn't mark jobs as taken down", async () => {
+  getGreenhouseJobs.mockRejectedValue(new Error("feed failed"));
+
+  await expect(fetchNewJobs(bluefox)).rejects.toThrow("feed failed");
+
+  expect(updateTakenDownJobs).not.toHaveBeenCalled();
 });

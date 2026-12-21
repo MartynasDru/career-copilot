@@ -1,0 +1,61 @@
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { grades, jobs } from "../../drizzle/schema";
+import { db } from "./db";
+
+type Grade = {
+  relevant: boolean;
+  reason: string | null;
+};
+
+export type GradedJob = Awaited<ReturnType<typeof getGradedJobs>>[number];
+
+/** Saves the user's grade for a job, or changes the one it already has. */
+export async function saveGrade(
+  userId: number,
+  jobId: number,
+  { relevant, reason }: Grade,
+) {
+  await db
+    .insert(grades)
+    .values({ userId, jobId, relevant, reason })
+    .onConflictDoUpdate({
+      target: [grades.userId, grades.jobId],
+      // The first grading date stays, so a changed grade doesn't look like a new one.
+      set: { relevant, reason },
+      // E.g. an old browser tab can't change a job deleted in another one.
+      setWhere: isNull(grades.deletedAt),
+    });
+}
+
+/** Takes a graded job off the list. Its grade stays for learning and the eval. */
+export async function deleteGradedJob(userId: number, jobId: number) {
+  await db
+    .update(grades)
+    .set({ deletedAt: sql`CURRENT_TIMESTAMP` })
+    .where(
+      and(
+        eq(grades.userId, userId),
+        eq(grades.jobId, jobId),
+        isNull(grades.deletedAt),
+      ),
+    );
+}
+
+/** Returns the jobs this user graded and didn't delete, last graded first. */
+export async function getGradedJobs(userId: number) {
+  return db
+    .select({
+      id: jobs.id,
+      company: jobs.company,
+      title: jobs.title,
+      location: jobs.location,
+      url: jobs.url,
+      takenDownAt: jobs.takenDownAt,
+      relevant: grades.relevant,
+      reason: grades.reason,
+    })
+    .from(grades)
+    .innerJoin(jobs, eq(jobs.id, grades.jobId))
+    .where(and(eq(grades.userId, userId), isNull(grades.deletedAt)))
+    .orderBy(desc(grades.gradedAt), desc(grades.id));
+}

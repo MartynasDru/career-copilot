@@ -1,22 +1,14 @@
-import type { CheckedJob } from "@/lib/database/jobs";
+import type { InboxJob } from "@/lib/database/inbox";
+import { GradeForm } from "../shared/grade-form";
 import { SkillPill } from "./skill-pill";
 
-export function JobCard({ job }: { job: CheckedJob }) {
-  const { skills, matchingSkills, relevant, reason, failedChecks } = job;
+export function InboxCard({ job }: { job: InboxJob }) {
+  const { skills, matchingSkills } = job;
 
   return (
     <li className="space-y-3 rounded-lg border border-foreground/20 p-4">
       <div>
-        <h2 className="font-semibold">
-          <a
-            href={job.url}
-            target="_blank"
-            rel="noreferrer"
-            className="underline-offset-4 hover:underline"
-          >
-            {job.title}
-          </a>
-        </h2>
+        <h2 className="font-semibold">{job.title}</h2>
         <p className="text-sm opacity-70">
           {job.company} · {job.location}
           {job.salary && ` · ${job.salary}`}
@@ -35,11 +27,15 @@ export function JobCard({ job }: { job: CheckedJob }) {
         </ul>
       )}
       <p>{job.neutralSummary}</p>
-      {/* Temporary: COPILOT-9 hides the answer, so it can't influence the grade. */}
-      <p className="text-sm opacity-70">
-        {relevant ? "Relevant" : "Not relevant"}: {reason}
-        {failedChecks.length > 0 && ` (failed: ${failedChecks.join(", ")})`}
-      </p>
+      <a
+        href={job.url}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-block text-sm underline underline-offset-4"
+      >
+        Open ad
+      </a>
+      <GradeForm jobId={job.id} />
     </li>
   );
 }
