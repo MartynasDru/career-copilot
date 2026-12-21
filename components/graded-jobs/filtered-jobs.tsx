@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import type { GradedJob } from "@/lib/database/grades";
-import { Button } from "./button";
+import { Button } from "../shared/button";
 import { GradedJobCard } from "./graded-job-card";
 
 const filters = ["All", "Saved", "Not a fit"] as const;
 
-export function GradedJobs({ jobs }: { jobs: GradedJob[] }) {
+export function FilteredJobs({ jobs }: { jobs: GradedJob[] }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
 
   const shownJobs = jobs.filter(

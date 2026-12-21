@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { deleteJob } from "@/app/actions";
 import type { GradedJob } from "@/lib/database/grades";
-import { Button } from "./button";
-import { GradeForm } from "./grade-form";
-import { useSaving } from "./use-saving";
+import { Button } from "../shared/button";
+import { GradeForm } from "../shared/grade-form";
+import { useSaving } from "../shared/use-saving";
 
 export function GradedJobCard({ job }: { job: GradedJob }) {
   const [isEditing, setIsEditing] = useState(false);

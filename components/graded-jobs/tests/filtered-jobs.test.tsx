@@ -3,7 +3,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { GradedJobs } from "../graded-jobs";
+import { FilteredJobs } from "../filtered-jobs";
 
 const { deleteJob, gradeJob } = vi.hoisted(() => ({
   deleteJob: vi.fn(),
@@ -54,7 +54,7 @@ test.each([
   { filter: "Saved", titles: ["Front End Engineer"] },
   { filter: "Not a fit", titles: ["Sales Manager"] },
 ])('"$filter" shows the right jobs', async ({ filter, titles }) => {
-  render(<GradedJobs jobs={[savedJob, badJob]} />);
+  render(<FilteredJobs jobs={[savedJob, badJob]} />);
 
   await userEvent.click(screen.getByRole("button", { name: filter }));
 
@@ -62,7 +62,7 @@ test.each([
 });
 
 test("a grade can be changed, starting from the saved reason", async () => {
-  render(<GradedJobs jobs={[savedJob]} />);
+  render(<FilteredJobs jobs={[savedJob]} />);
 
   await clickOnFirstCard("Change grade");
   await userEvent.type(
@@ -81,7 +81,7 @@ test("a grade can be changed, starting from the saved reason", async () => {
 
 test("deletes a job only after I confirm", async () => {
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-  render(<GradedJobs jobs={[savedJob]} />);
+  render(<FilteredJobs jobs={[savedJob]} />);
 
   await clickOnFirstCard("Delete");
   expect(deleteJob).not.toHaveBeenCalled();
@@ -93,7 +93,7 @@ test("deletes a job only after I confirm", async () => {
 
 test("only a taken-down ad says so", () => {
   render(
-    <GradedJobs
+    <FilteredJobs
       jobs={[savedJob, { ...badJob, takenDownAt: "2026-12-20 10:00:00+00" }]}
     />,
   );

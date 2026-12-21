@@ -1,10 +1,10 @@
 import { connection } from "next/server";
 import { getInboxJobs } from "@/lib/database/inbox";
 import { getOwnerId } from "@/lib/database/users";
-import { JobCard } from "./job-card";
+import { InboxCard } from "./inbox-card";
 
 // Runs on the server, so it can wait for the jobs without useEffect.
-export async function JobList() {
+export async function Inbox() {
   // Reads the database on every visit. Without this, Next.js could read it
   // once while building the app and never show newer jobs.
   await connection();
@@ -22,7 +22,7 @@ export async function JobList() {
   return (
     <ul className="mt-6 space-y-4">
       {jobs.map((job) => (
-        <JobCard key={job.id} job={job} />
+        <InboxCard key={job.id} job={job} />
       ))}
     </ul>
   );

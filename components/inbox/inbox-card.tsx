@@ -1,8 +1,8 @@
 import type { InboxJob } from "@/lib/database/inbox";
-import { GradeForm } from "./grade-form";
+import { GradeForm } from "../shared/grade-form";
 import { SkillPill } from "./skill-pill";
 
-export function JobCard({ job }: { job: InboxJob }) {
+export function InboxCard({ job }: { job: InboxJob }) {
   const { skills, matchingSkills } = job;
 
   return (
