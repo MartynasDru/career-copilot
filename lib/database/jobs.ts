@@ -1,4 +1,13 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  notInArray,
+  sql,
+} from "drizzle-orm";
 import { answers, jobs } from "../../drizzle/schema";
 import { db } from "./db";
 import type { askClaudeAboutJob } from "../job-check/ask-claude";
@@ -18,7 +27,7 @@ export async function getSavedJobIds(company: string) {
   return new Set(rows.map((row) => row.externalId));
 }
 
-/** Returns one company's saved jobs that have no answer for this user. */
+/** Returns one company's open jobs that have no answer for this user. */
 export async function getUncheckedJobs(userId: number, company: string) {
   return (
     db
@@ -34,7 +43,13 @@ export async function getUncheckedJobs(userId: number, company: string) {
         answers,
         and(eq(answers.jobId, jobs.id), eq(answers.userId, userId)),
       )
-      .where(and(eq(jobs.company, company), isNull(answers.id)))
+      .where(
+        and(
+          eq(jobs.company, company),
+          isNull(answers.id),
+          isNull(jobs.takenDownAt),
+        ),
+      )
       .orderBy(jobs.id)
   );
 }
@@ -76,6 +91,37 @@ export async function saveJob(job: NewJob) {
       target: [jobs.company, jobs.externalId],
       set: { title, location, url, adText, salary },
     });
+}
+
+/**
+ * Marks one company's saved jobs that are missing from its feed as taken down,
+ * and unmarks the ones that came back. Call it only if the feed loaded.
+ */
+export async function updateTakenDownJobs(company: string, feedIds: string[]) {
+  // In a transaction either both steps are saved or neither is.
+  await db.transaction(async (tx) => {
+    await tx
+      .update(jobs)
+      .set({ takenDownAt: sql`CURRENT_TIMESTAMP` })
+      .where(
+        and(
+          eq(jobs.company, company),
+          isNull(jobs.takenDownAt), // keeps the first date
+          notInArray(jobs.externalId, feedIds),
+        ),
+      );
+
+    await tx
+      .update(jobs)
+      .set({ takenDownAt: null })
+      .where(
+        and(
+          eq(jobs.company, company),
+          isNotNull(jobs.takenDownAt),
+          inArray(jobs.externalId, feedIds),
+        ),
+      );
+  });
 }
 
 /** Saves Claude's answer. Its picks go straight to the inbox. */
