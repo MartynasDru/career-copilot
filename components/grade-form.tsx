@@ -1,25 +1,25 @@
 "use client"; // Runs in the browser, because it reacts to clicks and typing.
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { gradeJob } from "@/app/actions";
+import { Button } from "./button";
+import { useSaving } from "./use-saving";
 
-const buttonStyle =
-  "cursor-pointer rounded-md border border-foreground/20 px-3 py-1.5 hover:bg-foreground/10 disabled:cursor-default disabled:opacity-50";
+type GradeFormProps = {
+  jobId: number;
+  /** The reason saved earlier, when changing a grade. */
+  savedReason?: string | null;
+  onSaved?: () => void;
+};
 
-export function GradeForm({ jobId }: { jobId: number }) {
-  const [reason, setReason] = useState("");
-  const [hasFailed, setHasFailed] = useState(false);
-  // isSaving stays true until the grade is saved and the page is updated.
-  const [isSaving, startSaving] = useTransition();
+export function GradeForm({ jobId, savedReason, onSaved }: GradeFormProps) {
+  const [reason, setReason] = useState(savedReason ?? "");
+  const { isSaving, hasFailed, save } = useSaving();
 
-  function save(relevant: boolean) {
-    setHasFailed(false);
-    startSaving(async () => {
-      try {
-        await gradeJob(jobId, { relevant, reason });
-      } catch {
-        setHasFailed(true);
-      }
+  function saveGrade(relevant: boolean) {
+    save(async () => {
+      await gradeJob(jobId, { relevant, reason });
+      onSaved?.();
     });
   }
 
@@ -36,22 +36,12 @@ export function GradeForm({ jobId }: { jobId: number }) {
         />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => save(true)}
-          disabled={isSaving}
-          className={buttonStyle}
-        >
+        <Button onClick={() => saveGrade(true)} disabled={isSaving}>
           Relevant, keep it
-        </button>
-        <button
-          type="button"
-          onClick={() => save(false)}
-          disabled={isSaving}
-          className={buttonStyle}
-        >
+        </Button>
+        <Button onClick={() => saveGrade(false)} disabled={isSaving}>
           Not relevant
-        </button>
+        </Button>
       </div>
       {hasFailed && (
         <p role="alert" className="text-red-700 dark:text-red-400">

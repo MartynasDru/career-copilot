@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { GradedList } from "@/components/graded-list";
 import { JobList } from "@/components/job-list";
 
 export default function JobsPage() {
@@ -8,6 +9,7 @@ export default function JobsPage() {
       {/* The heading shows at once; the cards appear when the database answers. */}
       <Suspense fallback={<p className="mt-6">Loading jobs…</p>}>
         <JobList />
+        <GradedList />
       </Suspense>
     </main>
   );
