@@ -1,6 +1,5 @@
 import {
   and,
-  desc,
   eq,
   inArray,
   isNotNull,
@@ -14,8 +13,6 @@ import type { askClaudeAboutJob } from "../job-check/ask-claude";
 
 type NewJob = typeof jobs.$inferInsert;
 type Answer = Awaited<ReturnType<typeof askClaudeAboutJob>>;
-
-export type CheckedJob = Awaited<ReturnType<typeof getCheckedJobs>>[number];
 
 /** Returns the job board ids of one company's saved jobs. */
 export async function getSavedJobIds(company: string) {
@@ -51,32 +48,6 @@ export async function getUncheckedJobs(userId: number, company: string) {
         ),
       )
       .orderBy(jobs.id)
-  );
-}
-
-/** Returns every job that has an answer for this user, relevant ones first. */
-export async function getCheckedJobs(userId: number) {
-  return (
-    db
-      .select({
-        id: jobs.id,
-        company: jobs.company,
-        title: jobs.title,
-        location: jobs.location,
-        url: jobs.url,
-        salary: jobs.salary,
-        skills: answers.skills,
-        matchingSkills: answers.matchingSkills,
-        neutralSummary: answers.neutralSummary,
-        relevant: answers.relevant,
-        reason: answers.reason,
-        failedChecks: answers.failedChecks,
-      })
-      .from(jobs)
-      .innerJoin(answers, eq(answers.jobId, jobs.id))
-      .where(eq(answers.userId, userId))
-      // Temporary: COPILOT-9 shows the newest first, so the order can't reveal the answer.
-      .orderBy(desc(answers.relevant), jobs.id)
   );
 }
 

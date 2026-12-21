@@ -1,8 +1,8 @@
-import type { CheckedJob } from "@/lib/database/jobs";
+import type { InboxJob } from "@/lib/database/inbox";
 import { SkillPill } from "./skill-pill";
 
-export function JobCard({ job }: { job: CheckedJob }) {
-  const { skills, matchingSkills, relevant, reason, failedChecks } = job;
+export function JobCard({ job }: { job: InboxJob }) {
+  const { skills, matchingSkills } = job;
 
   return (
     <li className="space-y-3 rounded-lg border border-foreground/20 p-4">
@@ -35,11 +35,6 @@ export function JobCard({ job }: { job: CheckedJob }) {
         </ul>
       )}
       <p>{job.neutralSummary}</p>
-      {/* Temporary: COPILOT-9 hides the answer, so it can't influence the grade. */}
-      <p className="text-sm opacity-70">
-        {relevant ? "Relevant" : "Not relevant"}: {reason}
-        {failedChecks.length > 0 && ` (failed: ${failedChecks.join(", ")})`}
-      </p>
     </li>
   );
 }

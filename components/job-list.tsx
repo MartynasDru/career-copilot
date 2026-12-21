@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { getCheckedJobs } from "@/lib/database/jobs";
+import { getInboxJobs } from "@/lib/database/inbox";
 import { getOwnerId } from "@/lib/database/users";
 import { JobCard } from "./job-card";
 
@@ -9,10 +9,10 @@ export async function JobList() {
   // once while building the app and never show newer jobs.
   await connection();
 
-  const jobs = await getCheckedJobs(await getOwnerId());
+  const jobs = await getInboxJobs(await getOwnerId());
 
   if (jobs.length === 0) {
-    return <p className="mt-6">No checked jobs yet.</p>;
+    return <p className="mt-6">No new jobs to grade.</p>;
   }
 
   return (
