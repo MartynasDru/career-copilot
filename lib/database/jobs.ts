@@ -78,6 +78,7 @@ export async function saveJob(job: NewJob) {
     });
 }
 
+/** Saves Claude's answer. Its picks go straight to the inbox. */
 export async function saveAnswer(
   userId: number,
   jobId: number,
@@ -86,6 +87,6 @@ export async function saveAnswer(
   // If two checks run at once, the first answer stays.
   await db
     .insert(answers)
-    .values({ userId, jobId, ...answer })
+    .values({ userId, jobId, ...answer, inInbox: answer.relevant })
     .onConflictDoNothing();
 }

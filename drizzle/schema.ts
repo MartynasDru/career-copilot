@@ -62,6 +62,11 @@ export const jobs = pgTable(
     adText: text("ad_text").notNull(),
     externalId: text("external_id").notNull(),
     salary: text(),
+    /** When the ad disappeared from the company's feed. Empty while it is open. */
+    takenDownAt: timestamp("taken_down_at", {
+      withTimezone: true,
+      mode: "string",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
@@ -90,6 +95,8 @@ export const answers = pgTable(
     matchingSkills: text("matching_skills").array().notNull(),
     failedChecks: text("failed_checks").array().notNull(),
     relevant: boolean().notNull(),
+    /** Claude's picks and some close misses. Once true, it stays true. */
+    inInbox: boolean("in_inbox").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
@@ -106,5 +113,42 @@ export const answers = pgTable(
       name: "answers_job_id_fkey",
     }),
     unique("answers_user_id_job_id_key").on(table.userId, table.jobId),
+  ],
+);
+
+/** The user's own verdict on a job, one per user and job. */
+export const grades = pgTable(
+  "grades",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity({
+      name: "grades_id_seq",
+      startWith: 1,
+      increment: 1,
+      minValue: 1,
+      maxValue: 2147483647,
+      cache: 1,
+    }),
+    userId: integer("user_id").notNull(),
+    jobId: integer("job_id").notNull(),
+    relevant: boolean().notNull(),
+    reason: text(),
+    gradedAt: timestamp("graded_at", { withTimezone: true, mode: "string" })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    /** Set when the user deletes the ad. The grade stays for learning and the eval. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true, mode: "string" }),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.userId],
+      foreignColumns: [users.id],
+      name: "grades_user_id_fkey",
+    }),
+    foreignKey({
+      columns: [table.jobId],
+      foreignColumns: [jobs.id],
+      name: "grades_job_id_fkey",
+    }),
+    unique("grades_user_id_job_id_key").on(table.userId, table.jobId),
   ],
 );
