@@ -1,4 +1,5 @@
 import type { InboxJob } from "@/lib/database/inbox";
+import { GradeForm } from "./grade-form";
 import { SkillPill } from "./skill-pill";
 
 export function JobCard({ job }: { job: InboxJob }) {
@@ -7,16 +8,7 @@ export function JobCard({ job }: { job: InboxJob }) {
   return (
     <li className="space-y-3 rounded-lg border border-foreground/20 p-4">
       <div>
-        <h2 className="font-semibold">
-          <a
-            href={job.url}
-            target="_blank"
-            rel="noreferrer"
-            className="underline-offset-4 hover:underline"
-          >
-            {job.title}
-          </a>
-        </h2>
+        <h2 className="font-semibold">{job.title}</h2>
         <p className="text-sm opacity-70">
           {job.company} · {job.location}
           {job.salary && ` · ${job.salary}`}
@@ -35,6 +27,15 @@ export function JobCard({ job }: { job: InboxJob }) {
         </ul>
       )}
       <p>{job.neutralSummary}</p>
+      <a
+        href={job.url}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-block text-sm underline underline-offset-4"
+      >
+        Open ad
+      </a>
+      <GradeForm jobId={job.id} />
     </li>
   );
 }

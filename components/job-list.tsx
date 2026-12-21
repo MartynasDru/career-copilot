@@ -12,7 +12,11 @@ export async function JobList() {
   const jobs = await getInboxJobs(await getOwnerId());
 
   if (jobs.length === 0) {
-    return <p className="mt-6">No new jobs to grade.</p>;
+    return (
+      <p className="mt-6">
+        No new jobs to grade. To see more, add more companies to your list.
+      </p>
+    );
   }
 
   return (
