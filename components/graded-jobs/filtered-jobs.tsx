@@ -1,18 +1,58 @@
 "use client"; // Runs in the browser, because the filters react to clicks.
 
 import { useState } from "react";
+import type { AddedAd } from "@/lib/database/added-ads";
 import type { GradedJob } from "@/lib/database/grades";
 import { Button } from "../shared/button";
+import { AddAdForm } from "./add-ad-form";
+import { AddedAdCard } from "./added-ad-card";
 import { GradedJobCard } from "./graded-job-card";
 
 const filters = ["All", "Saved", "Not a fit"] as const;
 
-export function FilteredJobs({ jobs }: { jobs: GradedJob[] }) {
-  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+// Enough examples for Claude to start seeing what the user likes.
+const SUGGESTED_JOBS = 3;
 
-  const shownJobs = jobs.filter(
-    (job) => filter === "All" || job.relevant === (filter === "Saved"),
-  );
+type FilteredJobsProps = {
+  jobs: GradedJob[];
+  addedAds: AddedAd[];
+};
+
+export function FilteredJobs({ jobs, addedAds }: FilteredJobsProps) {
+  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  const [isAdding, setIsAdding] = useState(false);
+  const [addedTitle, setAddedTitle] = useState<string | null>(null);
+
+  // Some added ads are saved as graded jobs, so both lists count.
+  const savedCount =
+    jobs.filter((job) => job.relevant).length + addedAds.length;
+
+  // Both lists together, last graded or added first.
+  const shownCards = [
+    ...jobs
+      .filter(
+        (job) => filter === "All" || job.relevant === (filter === "Saved"),
+      )
+      .map((job) => ({
+        date: job.gradedAt,
+        card: <GradedJobCard key={`job-${job.id}`} job={job} />,
+      })),
+    ...(filter === "Not a fit" ? [] : addedAds).map((ad) => ({
+      date: ad.addedAt,
+      card: <AddedAdCard key={`ad-${ad.id}`} ad={ad} />,
+    })),
+  ].sort((a, b) => (a.date < b.date ? 1 : -1));
+
+  function toggleForm() {
+    setIsAdding(!isAdding);
+    setAddedTitle(null);
+  }
+
+  function showSavedAd(title: string) {
+    setIsAdding(false);
+    setAddedTitle(title);
+    setFilter("Saved");
+  }
 
   return (
     <section className="mt-10 space-y-4">
@@ -28,15 +68,29 @@ export function FilteredJobs({ jobs }: { jobs: GradedJob[] }) {
             {name}
           </Button>
         ))}
+        <Button
+          onClick={toggleForm}
+          className="ml-auto" // pushes it to the right, away from the filters
+        >
+          {isAdding ? "Cancel" : "+ Add ad"}
+        </Button>
       </div>
-      {shownJobs.length === 0 ? (
+      {savedCount < SUGGESTED_JOBS && (
+        <p className="text-sm">
+          Tip: add {SUGGESTED_JOBS} job ads you like, as examples of what fits
+          you. Saved so far: {savedCount}.
+        </p>
+      )}
+      {isAdding && <AddAdForm onSaved={showSavedAd} />}
+      {addedTitle && (
+        <p role="status" className="text-sm">
+          Job ad added: <strong>{addedTitle}</strong>
+        </p>
+      )}
+      {shownCards.length === 0 ? (
         <p>No jobs here yet.</p>
       ) : (
-        <ul className="space-y-3">
-          {shownJobs.map((job) => (
-            <GradedJobCard key={job.id} job={job} />
-          ))}
-        </ul>
+        <ul className="space-y-3">{shownCards.map(({ card }) => card)}</ul>
       )}
     </section>
   );

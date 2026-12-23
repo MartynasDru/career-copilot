@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { getGreenhouseJobs } from "../greenhouse";
+import { getGreenhouseJob, getGreenhouseJobs } from "../greenhouse";
 
 // Replaces the real fetch, so tests never use the network.
 function fakeFetch(response: Response) {
@@ -74,6 +74,25 @@ test("throws when the feed fails, instead of returning no jobs", async () => {
 
   await expect(getGreenhouseJobs("bluefox")).rejects.toThrow(
     'Greenhouse feed "bluefox" failed with status 404',
+  );
+});
+
+test("gets one job with its full ad", async () => {
+  const fetchMock = fakeFetch(Response.json(makeReplyJob({})));
+
+  const job = await getGreenhouseJob("bluefox", "1");
+
+  expect(fetchMock).toHaveBeenCalledWith(
+    "https://boards-api.greenhouse.io/v1/boards/bluefox/jobs/1?pay_transparency=true",
+  );
+  expect(job).toMatchObject({ id: "1", adText: "Bluefox ad" });
+});
+
+test("throws when one job can't be found", async () => {
+  fakeFetch(new Response("Not found", { status: 404 }));
+
+  await expect(getGreenhouseJob("bluefox", "1")).rejects.toThrow(
+    'Greenhouse job "1" of "bluefox" failed with status 404',
   );
 });
 

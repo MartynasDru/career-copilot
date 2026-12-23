@@ -48,6 +48,10 @@ Example:
 **Tests:** Greenhouse and Ashby links are recognised; other links ask for the text.
 ```
 
+## Page text
+
+Text on the page is for someone who doesn't know how the app works inside: say what happened or what to do next, never how jobs are stored or tracked.
+
 ## Tests
 
 Put tests in a `tests` folder next to the code they cover, e.g. `lib/database/tests/companies.test.ts`.
