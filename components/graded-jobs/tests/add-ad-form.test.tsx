@@ -59,7 +59,7 @@ test("an ad behind a link can be corrected and saved", async () => {
     skills: ["React", "CSS"],
     reason: "Good team",
   });
-  expect(onSaved).toHaveBeenCalledOnce();
+  expect(onSaved).toHaveBeenCalledExactlyOnceWith("Engineer II");
 });
 
 test("asks for the text when the link can't be loaded", async () => {
@@ -96,11 +96,11 @@ test("a job already in the app is graded, not saved twice", async () => {
   await type("Link to a job you like", url);
   await click("Next");
   await type("What I liked (optional)", "Good team");
-  await click("Save job");
+  await click("Save ad");
 
   expect(actions.addFeedJob).toHaveBeenCalledExactlyOnceWith(5, "Good team");
   expect(actions.addAd).not.toHaveBeenCalled();
-  expect(onSaved).toHaveBeenCalledOnce();
+  expect(onSaved).toHaveBeenCalledExactlyOnceWith("Engineer");
 });
 
 test("says so when the ad can't be read, and keeps the link", async () => {

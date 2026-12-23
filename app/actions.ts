@@ -11,9 +11,10 @@ import {
   gradeAddedJob,
   saveGrade,
 } from "../lib/database/grades";
-import { findJobByUrl } from "../lib/database/jobs";
+import { findFeedJob } from "../lib/database/jobs";
 import { getOwnerId } from "../lib/database/users";
-import { loadAd } from "../lib/job-boards/load-ad";
+import { getJobId, loadAd } from "../lib/job-boards/load-ad";
+import { fetchLinkedJob } from "../lib/job-check/fetch-linked-job";
 import { readAd } from "../lib/job-check/read-ad";
 
 const Id = z.int().positive();
@@ -69,14 +70,16 @@ export async function deleteJob(jobId: number) {
  */
 export async function readAdLink(link: string) {
   const url = Link.parse(link);
-  const ad = await loadAd(url);
 
-  // The board's own link has no extras like "?utm_source=…", so it's the one to compare.
-  const feedJob = await findJobByUrl(ad?.url ?? url);
+  // The id stays the same even if the link has extras like "?utm_source=…".
+  const feedJob =
+    (await findFeedJob(url, getJobId(url))) ?? (await fetchLinkedJob(url));
 
   if (feedJob) {
     return { status: "in feed" as const, job: feedJob };
   }
+
+  const ad = await loadAd(url);
 
   if (!ad) {
     return { status: "needs text" as const };

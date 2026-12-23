@@ -9,7 +9,8 @@ import {
 
 const mocks = vi.hoisted(() => ({
   deleteAddedAd: vi.fn(),
-  findJobByUrl: vi.fn(),
+  fetchLinkedJob: vi.fn(),
+  findFeedJob: vi.fn(),
   gradeAddedJob: vi.fn(),
   loadAd: vi.fn(),
   readAd: vi.fn(),
@@ -29,10 +30,16 @@ vi.mock("../../lib/database/grades", () => ({
   saveGrade: mocks.saveGrade,
 }));
 vi.mock("../../lib/database/jobs", () => ({
-  findJobByUrl: mocks.findJobByUrl,
+  findFeedJob: mocks.findFeedJob,
 }));
 vi.mock("../../lib/database/users", () => ({ getOwnerId: async () => 1 }));
-vi.mock("../../lib/job-boards/load-ad", () => ({ loadAd: mocks.loadAd }));
+vi.mock("../../lib/job-boards/load-ad", async (importActual) => ({
+  ...(await importActual<object>()), // keeps the real getJobId
+  loadAd: mocks.loadAd,
+}));
+vi.mock("../../lib/job-check/fetch-linked-job", () => ({
+  fetchLinkedJob: mocks.fetchLinkedJob,
+}));
 vi.mock("../../lib/job-check/read-ad", () => ({ readAd: mocks.readAd }));
 
 const url = "https://example.com/bluefox/1";
@@ -47,7 +54,8 @@ const newAd = {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.findJobByUrl.mockResolvedValue(null);
+  mocks.fetchLinkedJob.mockResolvedValue(null);
+  mocks.findFeedJob.mockResolvedValue(null);
   mocks.loadAd.mockResolvedValue(null);
 });
 
@@ -81,15 +89,33 @@ test("asks for the text when the ad can't be loaded", async () => {
 });
 
 test.each([
-  { name: "a link that loads", loaded: { url }, link: `${url}?utm_source=x` },
-  { name: "a link that doesn't load", loaded: null, link: url },
-])("finds the feed job behind $name, without Claude", async (example) => {
+  {
+    name: "a job board link",
+    link: "https://job-boards.greenhouse.io/bluefox/jobs/123?utm_source=x",
+    id: "123",
+  },
+  {
+    name: "a link on the company's own site",
+    link: "https://example.com/apply/?gh_jid=123#application-form",
+    id: "123",
+  },
+  { name: "a link without an id", link: url, id: null },
+])("finds the feed job behind $name, without Claude", async ({ link, id }) => {
   const job = { id: 5, title: "Frontend Engineer", company: "Bluefox" };
-  mocks.loadAd.mockResolvedValue(example.loaded);
-  mocks.findJobByUrl.mockResolvedValue(job);
+  mocks.findFeedJob.mockResolvedValue(job);
 
-  expect(await readAdLink(example.link)).toEqual({ status: "in feed", job });
-  expect(mocks.findJobByUrl).toHaveBeenCalledExactlyOnceWith(url);
+  expect(await readAdLink(link)).toEqual({ status: "in feed", job });
+  expect(mocks.findFeedJob).toHaveBeenCalledExactlyOnceWith(link, id);
+  expect(mocks.loadAd).not.toHaveBeenCalled();
+  expect(mocks.readAd).not.toHaveBeenCalled();
+});
+
+test("uses a new job from a listed company's feed, without Claude", async () => {
+  const job = { id: 6, title: "Frontend Engineer", company: "Bluefox" };
+  mocks.fetchLinkedJob.mockResolvedValue(job);
+
+  expect(await readAdLink(url)).toEqual({ status: "in feed", job });
+  expect(mocks.loadAd).not.toHaveBeenCalled();
   expect(mocks.readAd).not.toHaveBeenCalled();
 });
 

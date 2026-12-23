@@ -11,7 +11,7 @@ import { GradedJobCard } from "./graded-job-card";
 const filters = ["All", "Saved", "Not a fit"] as const;
 
 // Enough examples for Claude to start seeing what the user likes.
-const SUGGESTED_ADS = 3;
+const SUGGESTED_JOBS = 3;
 
 type FilteredJobsProps = {
   jobs: GradedJob[];
@@ -21,6 +21,11 @@ type FilteredJobsProps = {
 export function FilteredJobs({ jobs, addedAds }: FilteredJobsProps) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [isAdding, setIsAdding] = useState(false);
+  const [addedTitle, setAddedTitle] = useState<string | null>(null);
+
+  // Some added ads are saved as graded jobs, so both lists count.
+  const savedCount =
+    jobs.filter((job) => job.relevant).length + addedAds.length;
 
   // Both lists together, last graded or added first.
   const shownCards = [
@@ -38,8 +43,14 @@ export function FilteredJobs({ jobs, addedAds }: FilteredJobsProps) {
     })),
   ].sort((a, b) => (a.date < b.date ? 1 : -1));
 
-  function showSavedAd() {
+  function toggleForm() {
+    setIsAdding(!isAdding);
+    setAddedTitle(null);
+  }
+
+  function showSavedAd(title: string) {
     setIsAdding(false);
+    setAddedTitle(title);
     setFilter("Saved");
   }
 
@@ -58,19 +69,24 @@ export function FilteredJobs({ jobs, addedAds }: FilteredJobsProps) {
           </Button>
         ))}
         <Button
-          onClick={() => setIsAdding(!isAdding)}
+          onClick={toggleForm}
           className="ml-auto" // pushes it to the right, away from the filters
         >
           {isAdding ? "Cancel" : "+ Add ad"}
         </Button>
       </div>
-      {addedAds.length < SUGGESTED_ADS && (
+      {savedCount < SUGGESTED_JOBS && (
         <p className="text-sm">
-          Tip: add {SUGGESTED_ADS} job ads you like, as examples of what fits
-          you. Added so far: {addedAds.length}.
+          Tip: add {SUGGESTED_JOBS} job ads you like, as examples of what fits
+          you. Saved so far: {savedCount}.
         </p>
       )}
       {isAdding && <AddAdForm onSaved={showSavedAd} />}
+      {addedTitle && (
+        <p role="status" className="text-sm">
+          Job ad added: <strong>{addedTitle}</strong>
+        </p>
+      )}
       {shownCards.length === 0 ? (
         <p>No jobs here yet.</p>
       ) : (

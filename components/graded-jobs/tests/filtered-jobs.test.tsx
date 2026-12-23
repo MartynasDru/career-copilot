@@ -5,13 +5,23 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { FilteredJobs } from "../filtered-jobs";
 
-const { deleteAd, deleteJob, gradeJob } = vi.hoisted(() => ({
-  deleteAd: vi.fn(),
-  deleteJob: vi.fn(),
-  gradeJob: vi.fn(),
-}));
+const { addFeedJob, deleteAd, deleteJob, gradeJob, readAdLink } = vi.hoisted(
+  () => ({
+    addFeedJob: vi.fn(),
+    readAdLink: vi.fn(),
+    deleteAd: vi.fn(),
+    deleteJob: vi.fn(),
+    gradeJob: vi.fn(),
+  }),
+);
 
-vi.mock("@/app/actions", () => ({ deleteAd, deleteJob, gradeJob }));
+vi.mock("@/app/actions", () => ({
+  addFeedJob,
+  deleteAd,
+  deleteJob,
+  gradeJob,
+  readAdLink,
+}));
 
 const savedJob = {
   id: 1,
@@ -131,15 +141,38 @@ test("an added ad can be deleted, but not regraded", async () => {
   expect(deleteJob).not.toHaveBeenCalled();
 });
 
-test.each([
-  { count: 2, isShown: true },
-  { count: 3, isShown: false },
-])(
-  "with $count added ads, the tip is shown: $isShown",
-  ({ count, isShown }) => {
-    const ads = Array.from({ length: count }, (_, id) => ({ ...addedAd, id }));
-    render(<FilteredJobs jobs={[]} addedAds={ads} />);
+test("the tip counts every saved job until there are 3", () => {
+  const { rerender } = render(
+    <FilteredJobs jobs={[savedJob, badJob]} addedAds={[addedAd]} />,
+  );
+  screen.getByText(/Saved so far: 2/); // throws if missing
 
-    expect(screen.queryByText(/^Tip: add 3 job ads/) !== null).toBe(isShown);
-  },
-);
+  rerender(
+    <FilteredJobs
+      jobs={[savedJob, { ...savedJob, id: 3 }]}
+      addedAds={[addedAd]}
+    />,
+  );
+  expect(screen.queryByText(/Saved so far/)).toBeNull();
+});
+
+test("says which ad was added, and closes the form", async () => {
+  readAdLink.mockResolvedValue({
+    status: "in feed",
+    job: { id: 1, title: "Front End Engineer", company: "Bluefox" },
+  });
+  render(<FilteredJobs jobs={[savedJob]} addedAds={[]} />);
+
+  await userEvent.click(screen.getByRole("button", { name: "+ Add ad" }));
+  await userEvent.type(
+    screen.getByLabelText("Link to a job you like"),
+    "https://example.com/1",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Next" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Save ad" }));
+
+  expect((await screen.findByText(/^Job ad added/)).textContent).toBe(
+    "Job ad added: Front End Engineer",
+  );
+  expect(screen.queryByRole("button", { name: "Save ad" })).toBeNull();
+});

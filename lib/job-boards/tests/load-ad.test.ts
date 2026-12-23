@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { loadAd, parseJobLink } from "../load-ad";
+import { getJobId, loadAd, parseJobLink } from "../load-ad";
 
 const { getAshbyJobs, getGreenhouseJob } = vi.hoisted(() => ({
   getAshbyJobs: vi.fn(),
@@ -57,6 +57,16 @@ test.each([
   expect(await loadAd(link)).toBeNull();
   expect(getGreenhouseJob).not.toHaveBeenCalled();
   expect(getAshbyJobs).not.toHaveBeenCalled();
+});
+
+test.each([
+  { link: greenhouseLink, id: "123" },
+  { link: ashbyLink, id: "job-1" },
+  { link: "https://example.com/apply/?gh_jid=123#application-form", id: "123" },
+  { link: "https://example.com/apply/?gh_jid=abc", id: null },
+  { link: "https://example.com/apply/123", id: null },
+])("finds the job id $id in $link", ({ link, id }) => {
+  expect(getJobId(link)).toBe(id);
 });
 
 test("loads a Greenhouse ad", async () => {

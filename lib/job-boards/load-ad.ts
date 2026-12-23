@@ -41,6 +41,21 @@ export function parseJobLink(link: string): JobLink | null {
   return null;
 }
 
+/** Returns the job board's id of the job, or null if the link doesn't contain one. */
+export function getJobId(link: string) {
+  const jobLink = parseJobLink(link);
+
+  if (jobLink) {
+    return jobLink.jobId;
+  }
+
+  // Companies that show Greenhouse jobs on their own site put the id in the
+  // link as "gh_jid". It doesn't say which company's board the job is on.
+  const id = URL.parse(link.trim())?.searchParams.get("gh_jid");
+
+  return id && /^\d+$/.test(id) ? id : null;
+}
+
 /**
  * Loads the ad behind a Greenhouse or Ashby link. Returns null if the link is
  * from another site or the ad can't be loaded, so the user can paste its text.
@@ -48,12 +63,15 @@ export function parseJobLink(link: string): JobLink | null {
 export async function loadAd(link: string): Promise<Job | null> {
   const jobLink = parseJobLink(link);
 
-  if (!jobLink) {
-    return null;
-  }
+  return jobLink && loadJob(jobLink);
+}
 
-  const { board, boardId, jobId } = jobLink;
-
+/** Loads one job from its board. Returns null if it isn't there or the board fails. */
+export async function loadJob({
+  board,
+  boardId,
+  jobId,
+}: JobLink): Promise<Job | null> {
   try {
     if (board === "greenhouse") {
       return await getGreenhouseJob(boardId, jobId);

@@ -11,14 +11,12 @@ type Step =
   | { name: "check"; url: string; adText: string }
   | { name: "in feed"; job: { id: number; title: string; company: string } };
 
-const buttonNames = {
-  link: "Next",
-  text: "Next",
-  check: "Save ad",
-  "in feed": "Save job",
+type AddAdFormProps = {
+  /** Gets the title of the ad that was saved. */
+  onSaved: (title: string) => void;
 };
 
-export function AddAdForm({ onSaved }: { onSaved: () => void }) {
+export function AddAdForm({ onSaved }: AddAdFormProps) {
   const [step, setStep] = useState<Step>({ name: "link" });
   const [link, setLink] = useState("");
   const [adText, setAdText] = useState("");
@@ -58,7 +56,7 @@ export function AddAdForm({ onSaved }: { onSaved: () => void }) {
       showDetails({ url: link, adText, ...(await readAdText(adText)) });
     } else if (step.name === "in feed") {
       await addFeedJob(step.job.id, reason);
-      onSaved();
+      onSaved(step.job.title);
     } else {
       const { url, adText } = step;
       const skillList = skills
@@ -67,7 +65,7 @@ export function AddAdForm({ onSaved }: { onSaved: () => void }) {
         .filter(Boolean);
 
       await addAd({ url, adText, title, company, skills: skillList, reason });
-      onSaved();
+      onSaved(title);
     }
   }
 
@@ -128,13 +126,11 @@ export function AddAdForm({ onSaved }: { onSaved: () => void }) {
           </>
         )}
         {step.name === "in feed" && (
-          <p>
-            This job is already in the app:{" "}
-            <strong>
-              {step.job.title} · {step.job.company}
-            </strong>
-            . It will be saved as relevant.
-          </p>
+          <div>
+            <p>Is this the job?</p>
+            <p className="mt-2 font-semibold">{step.job.title}</p>
+            <p>{step.job.company}</p>
+          </div>
         )}
         {isLastStep && (
           <TextField
@@ -144,7 +140,7 @@ export function AddAdForm({ onSaved }: { onSaved: () => void }) {
             rows={2}
           />
         )}
-        <Button type="submit">{buttonNames[step.name]}</Button>
+        <Button type="submit">{isLastStep ? "Save ad" : "Next"}</Button>
       </fieldset>
       {isSaving && (
         <p role="status">{isLastStep ? "Saving…" : "Reading the ad…"}</p>
