@@ -24,6 +24,17 @@ export async function getSavedJobIds(company: string) {
   return new Set(rows.map((row) => row.externalId));
 }
 
+/** Finds a job from the feeds by its link. */
+export async function findJobByUrl(url: string) {
+  const [job] = await db
+    .select({ id: jobs.id, title: jobs.title, company: jobs.company })
+    .from(jobs)
+    .where(eq(jobs.url, url))
+    .limit(1);
+
+  return job ?? null;
+}
+
 /** Returns one company's open jobs that have no answer for this user. */
 export async function getUncheckedJobs(userId: number, company: string) {
   return (

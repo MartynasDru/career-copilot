@@ -27,6 +27,29 @@ export async function saveGrade(
     });
 }
 
+/**
+ * Grades a feed job relevant because the user added its link by hand. Unlike
+ * saveGrade, this also brings back a job the user deleted earlier.
+ */
+export async function gradeAddedJob(
+  userId: number,
+  jobId: number,
+  reason: string | null,
+) {
+  await db
+    .insert(grades)
+    .values({ userId, jobId, relevant: true, reason })
+    .onConflictDoUpdate({
+      target: [grades.userId, grades.jobId],
+      set: {
+        relevant: true,
+        // An empty box doesn't erase the reason saved earlier.
+        reason: reason ?? sql`${grades.reason}`,
+        deletedAt: null,
+      },
+    });
+}
+
 /** Takes a graded job off the list. Its grade stays for learning and the eval. */
 export async function deleteGradedJob(userId: number, jobId: number) {
   await db
