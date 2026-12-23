@@ -2,15 +2,15 @@ import { convert } from "html-to-text";
 import { formatPayRange, toPlainText, type Job } from "./job";
 
 // The parts of Greenhouse's reply we use. The real one has more fields.
-type GreenhouseReply = {
-  jobs: {
-    id: number;
-    title: string;
-    absolute_url: string;
-    location: { name: string };
-    content: string;
-    pay_input_ranges?: PayRange[];
-  }[];
+type GreenhouseReply = { jobs: GreenhouseJob[] };
+
+type GreenhouseJob = {
+  id: number;
+  title: string;
+  absolute_url: string;
+  location: { name: string };
+  content: string;
+  pay_input_ranges?: PayRange[];
 };
 
 type PayRange = {
@@ -36,14 +36,36 @@ export async function getGreenhouseJobs(boardId: string): Promise<Job[]> {
 
   const reply: GreenhouseReply = await response.json();
 
-  return reply.jobs.map((job) => ({
+  return reply.jobs.map(toJob);
+}
+
+/** Gets one job with its full ad. Throws if the job doesn't exist or was taken down. */
+export async function getGreenhouseJob(
+  boardId: string,
+  jobId: string,
+): Promise<Job> {
+  const response = await fetch(
+    `https://boards-api.greenhouse.io/v1/boards/${boardId}/jobs/${jobId}?pay_transparency=true`,
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Greenhouse job "${jobId}" of "${boardId}" failed with status ${response.status}`,
+    );
+  }
+
+  return toJob(await response.json());
+}
+
+function toJob(job: GreenhouseJob): Job {
+  return {
     id: String(job.id),
     title: job.title.trim(), // some real titles have stray spaces
     location: job.location.name.trim(),
     url: job.absolute_url,
     adText: toPlainText(restoreTags(job.content)),
     salary: formatSalary(job.pay_input_ranges ?? []),
-  }));
+  };
 }
 
 /** Returns e.g. "$100,000 – $120,000", or null if the ad states no salary. */
