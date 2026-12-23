@@ -1,0 +1,406 @@
+.crate {
+  --page: #1f45d8;
+  --ink: #fff;
+  --soft: #cfd9ff;
+  --dark: #15161a;
+  --sheet: #fff;
+  --sheet-ink: #15161a;
+  --board: #1534a8;
+  --inside: #0f2782;
+  --vinyl: #15161a;
+  --groove: #2b2d34;
+  --mustard: #e9b02b;
+  --step: clamp(8px, 1.6vw, 20px);
+  --top: calc(clamp(3.25rem, 9vw, 6.5rem) + 3.25rem);
+  --lip: 3.5rem;
+
+  min-height: 100vh;
+  padding: 0 clamp(1rem, 4vw, 4rem) 7rem;
+  overflow-x: clip;
+  background: var(--page);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: var(--font-text), sans-serif;
+
+  :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  .records :focus-visible {
+    outline-color: var(--dark);
+    outline-offset: -8px;
+  }
+  .notes :focus-visible {
+    outline-color: var(--sheet-ink);
+    outline-offset: 3px;
+  }
+  .records h2:focus {
+    outline: none;
+  }
+
+  .top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    max-width: 64rem;
+    margin-inline: auto;
+    height: var(--top);
+    padding-block: 1.75rem 1.5rem;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3.25rem, 9vw, 6.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .pg-add {
+    padding: 0.625rem 0;
+    border-bottom: 3px solid #fff;
+  }
+  .pg-add:hover {
+    border-color: var(--mustard);
+    color: var(--mustard);
+  }
+
+  main {
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+  /* The crate keeps one height and its buttons stick to the bottom of the
+     window, so they don't move when a longer or shorter ad comes up. */
+  .box {
+    display: flex;
+    flex-direction: column;
+    min-height: min(100dvh - var(--top), 52rem);
+  }
+  .records {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    color: var(--dark);
+  }
+  .front-place,
+  .front,
+  .notes {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  /* One colour per weekday, then one pale colour after a week. */
+  [data-color="monday"] {
+    --cover: #e9b02b;
+  }
+  [data-color="tuesday"] {
+    --cover: #f08a6b;
+  }
+  [data-color="wednesday"] {
+    --cover: #c4b0f0;
+  }
+  [data-color="thursday"] {
+    --cover: #8fd0f2;
+  }
+  [data-color="friday"] {
+    --cover: #e8d9b0;
+  }
+  [data-color="saturday"] {
+    --cover: #f5c0cf;
+  }
+  [data-color="sunday"] {
+    --cover: #cf9660;
+  }
+  [data-color="older"] {
+    --cover: #d5def5;
+  }
+
+  .behind {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: auto;
+    min-width: 0;
+    flex: none;
+    height: 2.75rem;
+    padding: 0 1.25rem;
+    border-top: 2px solid var(--dark);
+    background: var(--cover);
+    text-align: left;
+    transition:
+      transform 160ms ease-out,
+      margin 220ms ease-out;
+  }
+  button.behind {
+    cursor: pointer;
+  }
+  button.behind:hover,
+  button.behind:focus-visible {
+    transform: translateY(-7px);
+    box-shadow: 0 7px 0 var(--cover);
+  }
+  .behind strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .behind i {
+    font-style: normal;
+  }
+  .behind span {
+    flex: none;
+  }
+
+  .front-place {
+    position: relative;
+    min-width: 0;
+    animation: crate-step 220ms ease-out;
+  }
+  .front {
+    position: relative;
+    border-top: 2px solid var(--dark);
+    background: var(--sheet);
+    color: var(--sheet-ink);
+  }
+  /* The record itself, half out of its sleeve. */
+  .disc {
+    position: absolute;
+    top: 50%;
+    right: -5.5rem;
+    width: 24rem;
+    height: 24rem;
+    margin-top: -12rem;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--dark) 0.4rem, #0000 0.45rem),
+      radial-gradient(circle at 50% 43%, #fff 0.45rem, #0000 0.5rem),
+      radial-gradient(circle, var(--cover) 4rem, #0000 4.05rem),
+      repeating-radial-gradient(
+        circle,
+        var(--vinyl) 0 5px,
+        var(--groove) 5px 6px
+      );
+    animation: crate-disc 320ms 80ms ease-out backwards;
+  }
+  .cover {
+    padding: 1rem clamp(1.125rem, 4vw, 2.5rem) 1.5rem;
+    background: var(--cover);
+    color: var(--dark);
+  }
+  .cover p {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+  .cover h2 {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 4.6vw, 3.25rem);
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+    overflow-wrap: break-word;
+  }
+  .notes {
+    gap: 1.125rem;
+    padding: 1.5rem clamp(1.125rem, 4vw, 2.5rem) 0;
+  }
+  .facts {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.5rem;
+  }
+  .summary {
+    max-width: 62ch;
+    font-size: 1.125rem;
+    line-height: 1.6;
+  }
+  .facts .pg-link {
+    margin-left: auto;
+  }
+  .notes .pg-reason {
+    margin-top: auto;
+  }
+  .grades {
+    position: sticky;
+    bottom: var(--lip);
+    padding-block: 0.75rem 1rem;
+    background: var(--sheet);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .grades button {
+    cursor: pointer;
+    padding: 0.9375rem 0.5rem;
+    border: 3px solid var(--sheet-ink);
+    background: var(--sheet);
+    font-weight: 700;
+  }
+  .grades button:hover {
+    background: var(--sheet-ink);
+    color: var(--sheet);
+  }
+  .grades button:active {
+    transform: translateY(2px);
+  }
+
+  /* The front board of the crate, a little wider than the records. */
+  .lip {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--lip);
+    margin-inline: calc(-1 * var(--step));
+    padding-inline: calc(var(--step) + 1rem);
+    background: var(--board);
+    font-weight: 700;
+  }
+  .lip button {
+    cursor: pointer;
+    padding-block: 0.75rem;
+    text-underline-offset: 5px;
+  }
+  .lip button:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
+  .handle {
+    width: clamp(5rem, 18vw, 10rem);
+    height: 1.5rem;
+    margin-inline: auto;
+    border-radius: 1rem;
+    /* A hand hole: you see the wall behind the crate through it. */
+    background: var(--page);
+    box-shadow: inset 0 5px 0 var(--inside);
+  }
+
+  .empty {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    gap: 0.75rem;
+    min-height: 20rem;
+    padding: 2rem clamp(1.125rem, 4vw, 2.5rem);
+    position: relative;
+    overflow: hidden;
+    background: var(--inside);
+    color: #fff;
+    font-size: 1.125rem;
+  }
+  .empty h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 4rem);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .empty > :not(.disc) {
+    position: relative;
+  }
+  /* One record left behind, turning slowly to a stop. */
+  .empty .disc {
+    display: block;
+    top: auto;
+    right: -4rem;
+    bottom: -15rem;
+    animation: crate-spin 5s ease-out;
+  }
+  .loading .behind {
+    background: var(--soft);
+    animation: crate-riffle 0.7s ease-in-out infinite alternate;
+  }
+  .loading .behind + .behind {
+    animation-delay: 0.25s;
+  }
+  .message {
+    justify-content: center;
+    min-height: 18rem;
+    padding: 2rem clamp(1.125rem, 4vw, 2.5rem);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  /* Low windows: smaller headings leave more room for the ad. */
+  @media (max-height: 820px) {
+    --top: 5.75rem;
+
+    .top {
+      padding-block: 1.25rem;
+    }
+    h1 {
+      font-size: 3.25rem;
+    }
+    .behind {
+      height: 2.25rem;
+    }
+    .cover {
+      padding-block: 0.75rem 1rem;
+    }
+    .cover h2 {
+      margin-top: 0.5rem;
+      font-size: clamp(1.625rem, 3.4vw, 2.25rem);
+    }
+    .notes {
+      gap: 0.75rem;
+      padding-top: 1rem;
+    }
+  }
+  @media (max-width: 640px) {
+    /* No room for the word here; the front job still says it. */
+    .behind i {
+      display: none;
+    }
+    .behind:nth-last-child(n + 4) {
+      display: none;
+    }
+  }
+  @media (max-width: 1240px) {
+    .front-place .disc {
+      display: none;
+    }
+  }
+}
+
+/* The same crate in a dark room: only the colours change. */
+.crate-dark {
+  --page: #141c3d;
+  --ink: #f1f3fb;
+  --soft: #aeb8dc;
+  --sheet: #232d54;
+  --sheet-ink: #f1f3fb;
+  --board: #2f3b6b;
+  --inside: #0c1229;
+  --vinyl: #3a4572;
+  --groove: #232d54;
+  --skill: #b9c2e0;
+  --my-skill: #84dba6;
+  --field: #18203f;
+  --field-line: #8b97c4;
+
+  /* Pale would be the brightest card here, so older jobs get a duller blue. */
+  [data-color="older"] {
+    --cover: #97a4cf;
+  }
+}
+
+@keyframes crate-step {
+  from {
+    transform: translateY(-16px) scale(0.98);
+  }
+}
+@keyframes crate-spin {
+  from {
+    transform: rotate(-540deg);
+  }
+}
+@keyframes crate-disc {
+  from {
+    transform: translateX(-6rem) rotate(-60deg);
+  }
+}
+@keyframes crate-riffle {
+  to {
+    transform: translateY(-8px);
+  }
+}

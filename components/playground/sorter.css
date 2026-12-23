@@ -1,0 +1,353 @@
+.sorter {
+  --page: #fff;
+  --ink: #17181a;
+  --soft: #5b6066;
+  --wine: #7a1734;
+  --apricot: #f7a872;
+  --powder: #bcd2e8;
+
+  min-height: 100vh;
+  padding-bottom: 7rem;
+  background: var(--page);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: var(--font-text), sans-serif;
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  h2:focus {
+    outline: none;
+  }
+
+  .top {
+    display: flex;
+    align-items: flex-end;
+    gap: 2.5rem;
+    padding: 2.5rem clamp(1.25rem, 4vw, 4rem) 1.75rem;
+    background: var(--wine);
+    color: #fff;
+  }
+  .top :focus-visible {
+    outline-color: #fff;
+  }
+  h1 {
+    margin-right: auto;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 0.85;
+  }
+  .back {
+    display: none;
+  }
+  .holes {
+    display: flex;
+    gap: 1rem;
+  }
+  .hole {
+    width: 4.5rem;
+    height: 4.5rem;
+    background: #3f0819;
+    box-shadow: inset 0 7px 0 #29040f;
+  }
+  .round {
+    border-radius: 50%;
+  }
+  /* Pointing at a grade shows which hole its shape will drop into. */
+  &:has(.grades button:first-child:is(:hover, :focus-visible)) .hole.round,
+  &:has(.grades button:last-child:is(:hover, :focus-visible))
+    .hole:not(.round) {
+    outline: 3px solid var(--apricot);
+    outline-offset: 3px;
+  }
+  .pg-add {
+    padding: 0.625rem 0;
+    border-bottom: 3px solid var(--apricot);
+  }
+  .pg-add:hover {
+    color: var(--apricot);
+  }
+
+  main {
+    padding-inline: clamp(1.25rem, 4vw, 4rem);
+  }
+  .board {
+    display: grid;
+    grid-template-columns: minmax(18rem, 5fr) 8fr;
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+    padding-top: 2rem;
+  }
+
+  .jobs section + section {
+    margin-top: 1.75rem;
+  }
+  .jobs h2 {
+    padding: 0 1rem 0.5rem;
+    color: var(--soft);
+    font-size: 0.9375rem;
+  }
+  .jobs button {
+    cursor: pointer;
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    line-height: 1.35;
+    text-align: left;
+  }
+  .jobs strong {
+    display: block;
+    font-size: 1.0625rem;
+  }
+  .jobs button span {
+    color: var(--soft);
+    font-size: 0.9375rem;
+  }
+  .jobs button:hover {
+    background: #e9f0f7;
+  }
+  .jobs button[aria-current="true"] {
+    background: var(--apricot);
+  }
+  .jobs button[aria-current="true"] span {
+    color: var(--ink);
+  }
+
+  .ad {
+    position: sticky;
+    top: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+    max-width: 44rem;
+    scroll-margin-top: 1.5rem;
+  }
+  .ad h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .facts {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.5rem;
+  }
+  .summary {
+    max-width: 62ch;
+    font-size: 1.1875rem;
+    line-height: 1.6;
+  }
+  .facts .pg-link {
+    margin-left: auto;
+  }
+
+  .shape {
+    display: block;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: var(--apricot);
+  }
+  .grades {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .grades button {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1rem 1.125rem;
+    border: 3px solid var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    text-align: left;
+  }
+  .grades button:hover {
+    background: var(--powder);
+  }
+  .grades button:active {
+    transform: translateY(2px);
+  }
+
+  .pg-graded h2 {
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  /* The same shapes as on the grade buttons. */
+  .pg-graded [data-relevant]::before {
+    content: "";
+    display: inline-block;
+    width: 0.8125rem;
+    height: 0.8125rem;
+    margin-right: 0.4375rem;
+    background: var(--apricot);
+    vertical-align: -0.0625rem;
+  }
+  .pg-graded [data-relevant="true"]::before {
+    border-radius: 50%;
+  }
+
+  .nothing {
+    padding-top: 4rem;
+  }
+  .nothing h2 {
+    margin-top: 1.75rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1;
+  }
+  .nothing p {
+    margin-top: 0.75rem;
+    font-size: 1.125rem;
+  }
+  .tray {
+    display: flex;
+    align-items: flex-end;
+    gap: 5rem;
+    width: min(100%, 26rem);
+    border-bottom: 3px solid var(--ink);
+  }
+  .tray .shape {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+  .tray .round {
+    /* A notch, so you can see it rolling. */
+    background: linear-gradient(var(--wine), var(--wine)) 50% 12% / 0.75rem
+      0.75rem no-repeat var(--apricot);
+    animation: sorter-roll 2.4s ease-in-out 3 alternate;
+  }
+  .tray .shape:not(.round) {
+    background: var(--powder);
+    transform-origin: 100% 100%;
+    animation: sorter-tip 2.4s ease-in-out 3 alternate;
+  }
+
+  .loading i {
+    display: block;
+    height: 1rem;
+    background: #dfe8f1;
+    animation: sorter-wait 0.9s ease-in-out infinite alternate;
+  }
+  .ghost-row {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+  }
+
+  @media (max-width: 799px) {
+    .top {
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      padding-top: 1.75rem;
+      padding-bottom: 1.25rem;
+    }
+    h1 {
+      width: 100%;
+    }
+    .holes {
+      gap: 0.625rem;
+      margin-right: auto;
+    }
+    .hole {
+      width: 2.75rem;
+      height: 2.75rem;
+      box-shadow: inset 0 5px 0 #29040f;
+    }
+    .board {
+      display: block;
+      padding-top: 1.5rem;
+    }
+    .jobs {
+      margin-inline: -1rem;
+    }
+    /* No job is open while the list shows, so none is marked. */
+    .jobs button[aria-current="true"]:not(:hover) {
+      background: none;
+    }
+    .grades {
+      position: sticky;
+      bottom: 0;
+      padding-block: 0.75rem;
+      background: #fff;
+    }
+    .ad {
+      position: static;
+      scroll-margin-top: 6rem;
+    }
+    .board:not(.loading) .ad,
+    .loading .ad {
+      display: none;
+    }
+
+    &[data-reading="true"] {
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        align-items: center;
+        padding-block: 0.625rem;
+      }
+      .top h1,
+      .top .pg-add,
+      .jobs,
+      .pg-graded {
+        display: none;
+      }
+      .back {
+        cursor: pointer;
+        display: block;
+        margin-right: auto;
+        padding-block: 0.625rem;
+        font-weight: 700;
+      }
+      .holes {
+        margin-right: 0;
+      }
+      .board .ad {
+        display: grid;
+      }
+    }
+  }
+  @media (max-width: 480px) {
+    .grades {
+      gap: 0.625rem;
+    }
+    .grades button {
+      gap: 0.625rem;
+      padding: 0.75rem 0.625rem;
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+  }
+}
+
+@keyframes sorter-roll {
+  to {
+    transform: translateX(4.4rem) rotate(92deg);
+  }
+}
+@keyframes sorter-tip {
+  0%,
+  55% {
+    transform: none;
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes sorter-wait {
+  to {
+    opacity: 0.45;
+  }
+}

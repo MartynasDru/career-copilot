@@ -1,0 +1,159 @@
+/* Each design sets these on its own root:
+   --page, --ink (text), --soft (quieter text), --mark (its main colour),
+   --mark-ink (text on the main colour). */
+
+.pg-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  color: var(--skill, #4d5258);
+}
+.pg-skills [data-mine="true"] {
+  color: var(--my-skill, #17713f);
+  font-weight: 700;
+}
+
+.pg-link {
+  display: inline-block;
+  padding-block: 0.25rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.pg-link:hover {
+  text-decoration-thickness: 4px;
+}
+
+.pg-reason label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-weight: 600;
+}
+.pg-reason textarea {
+  display: block;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--field-line, #767b80);
+  background: var(--field, #fff);
+  resize: vertical;
+}
+
+.pg-add {
+  cursor: pointer;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pg-dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  border: 3px solid var(--sheet-ink, #17181a);
+  background: var(--sheet, #fff);
+  color: var(--sheet-ink, #17181a);
+}
+.pg-dialog::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+.pg-dialog form {
+  display: grid;
+  gap: 1rem;
+}
+.pg-dialog label {
+  font-weight: 600;
+}
+.pg-dialog input {
+  display: block;
+  width: 100%;
+  margin-top: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #767b80;
+  font-weight: 400;
+}
+.pg-dialog button {
+  cursor: pointer;
+  margin-right: 1.25rem;
+  padding-block: 0.5rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pg-graded {
+  margin-top: 5rem;
+}
+.pg-graded-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-bottom: 1.25rem;
+}
+.pg-graded h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+.pg-filters {
+  display: flex;
+  gap: 1.5rem;
+}
+.pg-filters button {
+  cursor: pointer;
+  padding-block: 0.375rem;
+  border-bottom: 3px solid transparent;
+}
+.pg-filters button:hover {
+  border-color: var(--soft);
+}
+.pg-filters button[aria-pressed="true"] {
+  border-color: var(--ink);
+  font-weight: 700;
+}
+.pg-graded-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 2rem;
+}
+.pg-graded-list li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.pg-graded-list h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.pg-graded-list [data-taken-down="true"] {
+  color: var(--soft);
+}
+.pg-graded-list [data-taken-down="true"] h3 {
+  text-decoration: line-through;
+}
+.pg-graded-actions {
+  display: flex;
+  gap: 1.25rem;
+}
+.pg-graded-actions button {
+  cursor: pointer;
+  padding-block: 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pg-graded-actions button:hover {
+  text-decoration-thickness: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.sorter, .calendar, .crate) * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
