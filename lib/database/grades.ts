@@ -76,6 +76,7 @@ export async function getGradedJobs(userId: number) {
       takenDownAt: jobs.takenDownAt,
       relevant: grades.relevant,
       reason: grades.reason,
+      gradedAt: grades.gradedAt,
     })
     .from(grades)
     .innerJoin(jobs, eq(jobs.id, grades.jobId))
