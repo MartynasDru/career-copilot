@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { getProfile } from "./profile";
+import { skillRules } from "./skill-rules";
 
 const client = new Anthropic({
   apiKey: process.env.API_KEY,
@@ -24,21 +25,7 @@ const systemPrompt = `
     - CV text wrapped into <cv></cv> tags.
     - Preferences text wrapped into <prf></prf> tags.
 
-    Find skills required for this job.
-    A skill is a practical, measurable ability—usually tied to specific tools, software, equipment, or methods—that lets you complete concrete tasks in a job or field.
-    Short skill names. For example: "React" not "experience with React".
-    Look for skill only between <ad></ad> tags.
-    
-    Include if:
-    - skill labelled as required for this job.
-    - skill not labelled at all.
-
-    Ignore if:
-    - skill is optional/bonus.
-    - skill is mentioned only when describing company and not as a requirement.
-    - its general skill, result, vague personality/attitude/working style trait not a skill. Example: "exceeds targets", "team player", "proven track record"
-
-    If job has no required skills just return empty array.
+${skillRules}
 
     You have to define if the job ad is relevant for a person with this CV and these preferences.
     Relevant means "I'd seriously consider applying". A job is relevant only if all four checks pass:
