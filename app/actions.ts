@@ -15,6 +15,7 @@ import {
   saveGrade,
 } from "../lib/database/grades";
 import { findFeedJob } from "../lib/database/jobs";
+import { saveProfile } from "../lib/database/profile";
 import { getOwnerId } from "../lib/database/users";
 import { getJobId, loadAd } from "../lib/job-boards/load-ad";
 import { saveJobFromLink } from "../lib/fetch-jobs/save-job-from-link";
@@ -48,6 +49,12 @@ const NewAd = z.object({
   company: RequiredText,
   skills: z.array(RequiredText),
   reason: Reason,
+});
+
+const NewProfile = z.object({
+  cv: RequiredText,
+  preferences: RequiredText,
+  selectedCompanyIds: z.array(Id).min(1),
 });
 
 /** Saves or changes the user's grade, then shows the updated page. */
@@ -123,5 +130,13 @@ export async function removeUserAddedJob(jobId: number) {
   const id = Id.parse(jobId);
 
   await deleteUserAddedJob(await getOwnerId(), id);
+  refresh();
+}
+
+/** Saves the CV, "What I'm looking for" and the selected companies. */
+export async function updateProfile(profile: z.input<typeof NewProfile>) {
+  const checkedProfile = NewProfile.parse(profile);
+
+  await saveProfile(await getOwnerId(), checkedProfile);
   refresh();
 }
