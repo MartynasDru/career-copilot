@@ -26,12 +26,13 @@ beforeEach(() => {
 
 test("returns graded feed jobs, then user-added jobs as relevant", async () => {
   setRows({
-    feedJobs: [["Accountant", "Bluefox", ["Excel"], false, "Not my field"]],
+    feedJobs: [[5, "Accountant", "Bluefox", ["Excel"], false, "Not my field"]],
     addedJobs: [["Frontend Engineer", "Redowl", ["React"], null]],
   });
 
   expect(await getPastGrades(1)).toEqual([
     {
+      jobId: 5,
       title: "Accountant",
       company: "Bluefox",
       skills: ["Excel"],
@@ -39,6 +40,7 @@ test("returns graded feed jobs, then user-added jobs as relevant", async () => {
       reason: "Not my field",
     },
     {
+      jobId: null,
       title: "Frontend Engineer",
       company: "Redowl",
       skills: ["React"],
@@ -49,7 +51,9 @@ test("returns graded feed jobs, then user-added jobs as relevant", async () => {
 });
 
 test("a graded job that Claude hasn't checked has no skills", async () => {
-  setRows({ feedJobs: [["Frontend Engineer", "Bluefox", null, true, null]] });
+  setRows({
+    feedJobs: [[5, "Frontend Engineer", "Bluefox", null, true, null]],
+  });
 
   const [job] = await getPastGrades(1);
 

@@ -14,6 +14,7 @@ vi.mock("../../database/jobs", () => ({ getUncheckedJobs, saveClaudeVerdict }));
 
 const pastGrades = [
   {
+    jobId: 1,
     title: "Accountant",
     company: "Redowl",
     skills: ["Excel"],
