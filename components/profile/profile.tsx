@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { getCompanies } from "@/lib/database/companies";
 import { getProfile } from "@/lib/database/profile";
-import { getOwnerId } from "@/lib/database/users";
+import { requireUserId } from "@/lib/auth/current-user";
 import { ProfileForm } from "./profile-form";
 
 // Runs on the server and hands the saved profile to ProfileForm, which runs in the browser.
@@ -9,7 +9,7 @@ export async function Profile() {
   await connection(); // reads the database on every visit, as in Inbox
 
   const [profile, companies] = await Promise.all([
-    getProfile(await getOwnerId()),
+    getProfile(await requireUserId()),
     getCompanies(),
   ]);
 

@@ -8,7 +8,9 @@ const { refresh, saveProfile } = vi.hoisted(() => ({
 
 vi.mock("next/cache", () => ({ refresh }));
 vi.mock("../../lib/database/profile", () => ({ saveProfile }));
-vi.mock("../../lib/database/users", () => ({ getOwnerId: async () => 1 }));
+vi.mock("../../lib/auth/current-user", () => ({
+  requireUserId: async () => 1,
+}));
 
 const profile = {
   cv: "Engineer",

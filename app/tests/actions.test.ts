@@ -9,7 +9,9 @@ const { deleteGradedJob, refresh, saveGrade } = vi.hoisted(() => ({
 
 vi.mock("next/cache", () => ({ refresh }));
 vi.mock("../../lib/database/grades", () => ({ deleteGradedJob, saveGrade }));
-vi.mock("../../lib/database/users", () => ({ getOwnerId: async () => 1 }));
+vi.mock("../../lib/auth/current-user", () => ({
+  requireUserId: async () => 1,
+}));
 
 beforeEach(() => {
   deleteGradedJob.mockReset();

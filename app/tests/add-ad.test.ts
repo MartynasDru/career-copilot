@@ -32,7 +32,9 @@ vi.mock("../../lib/database/grades", () => ({
 vi.mock("../../lib/database/jobs", () => ({
   findFeedJob: mocks.findFeedJob,
 }));
-vi.mock("../../lib/database/users", () => ({ getOwnerId: async () => 1 }));
+vi.mock("../../lib/auth/current-user", () => ({
+  requireUserId: async () => 1,
+}));
 vi.mock("../../lib/job-boards/load-ad", async (importActual) => ({
   ...(await importActual<object>()), // keeps the real getJobId
   loadAd: mocks.loadAd,
