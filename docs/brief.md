@@ -73,12 +73,12 @@ The built-in list holds each company's name, job board and board ID. Inside the 
 ### Checking jobs
 
 - Setup needs a CV, "What I'm looking for" and at least one company. The first check then starts by itself and covers all open jobs of the selected companies. Jobs appear as they're found.
-- Opening the app shows saved jobs straight away. The first visit of each calendar day (the user's local date) starts a new check while the page is open, only for jobs the AI hasn't seen.
+- Opening the app shows saved jobs straight away. The first visit of each calendar day (the user's local date) starts a new check, only for jobs the AI hasn't seen.
 - A newly selected company is checked right away.
 - After a CV or preferences change, the next daily check also covers older open jobs that aren't graded. New grades don't cause this; they only shape later checks.
 - Only one tab or device runs a check at a time, so no job is paid for twice.
 - There is no limit on jobs per check. The cost is accepted on purpose; the number of selected companies controls it.
-- The open page asks the server for one small batch after another, because Vercel limits how long a server function can run. Each result is saved as it arrives. Closing the page pauses the check, and it continues the next time the app is opened, even on the same day.
+- The server runs the whole check at once and saves each result as it arrives. Vercel limits how long a server function can run, so a big check can be cut off. It then continues with the jobs that are left, on the open page or the next time the app is opened, even on the same day.
 - The user sees only "Looking for new jobs…", with no check buttons.
 - `npm run check` runs the same check from the terminal. It is a developer tool and can be limited, e.g. to 20 jobs per company.
 
