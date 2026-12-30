@@ -43,6 +43,13 @@
       "when": 1798618896422,
       "tag": "0005_rename_added_ads_to_user_added_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798639460035,
+      "tag": "0006_add_profile_to_users",
+      "breakpoints": true
     }
   ]
 }

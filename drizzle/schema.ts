@@ -19,6 +19,12 @@ export const users = pgTable("users", {
     cache: 1,
   }),
   name: text().notNull(),
+  /** Empty until the user fills in the Profile page. */
+  cv: text(),
+  /** The "What I'm looking for" text. Empty until the user fills in the Profile page. */
+  preferences: text(),
+  /** Empty means all companies. Ids of companies no longer in the table are ignored. */
+  selectedCompanyIds: integer("selected_company_ids").array(),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
     .default(sql`CURRENT_TIMESTAMP`)
     .notNull(),
