@@ -82,7 +82,6 @@ async function getSentGrades(pastGrades: PastGrade[]) {
 test("sends each past grade as one line", async () => {
   const sent = await getSentGrades([
     {
-      jobId: 1,
       title: "Accountant",
       company: "Bluefox",
       skills: ["Excel", "SAP"],
@@ -90,7 +89,6 @@ test("sends each past grade as one line", async () => {
       reason: "Not my field.\nToo much travel",
     },
     {
-      jobId: 2,
       title: "Frontend Engineer",
       company: "Redowl",
       skills: ["React"],
@@ -98,7 +96,6 @@ test("sends each past grade as one line", async () => {
       reason: null,
     },
     {
-      jobId: null,
       title: "Web Developer",
       company: "Greyhare",
       skills: [],

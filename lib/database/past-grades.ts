@@ -16,7 +16,6 @@ export type PastGrade = Awaited<ReturnType<typeof getPastGrades>>[number];
 export async function getPastGrades(userId: number) {
   const feedJobs = await db
     .select({
-      jobId: jobs.id,
       title: jobs.title,
       company: jobs.company,
       skills: claudeVerdicts.skills,
@@ -50,7 +49,7 @@ export async function getPastGrades(userId: number) {
   return [
     // Skills come from the Claude verdict, so an unchecked job has none.
     ...feedJobs.map((job) => ({ ...job, skills: job.skills ?? [] })),
-    // The user only adds jobs they like. They aren't in the jobs table, so they have no job id.
-    ...addedJobs.map((job) => ({ ...job, jobId: null, relevant: true })),
+    // The user only adds jobs they like.
+    ...addedJobs.map((job) => ({ ...job, relevant: true })),
   ];
 }
