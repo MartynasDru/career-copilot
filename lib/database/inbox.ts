@@ -1,12 +1,12 @@
 import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
-import { answers, grades, jobs } from "../../drizzle/schema";
+import { claudeVerdicts, grades, jobs } from "../../drizzle/schema";
 import { db } from "./db";
 
 export type InboxJob = Awaited<ReturnType<typeof getInboxJobs>>[number];
 
 /**
- * Returns the jobs waiting for this user's grade, newest first. Claude's verdict,
- * reason and failed checks are left out, so they can't influence the grade.
+ * Returns the jobs waiting for this user's grade, newest first. The Claude verdict,
+ * reason and failed criteria are left out, so they can't influence the grade.
  */
 export async function getInboxJobs(userId: number) {
   return db
@@ -17,20 +17,23 @@ export async function getInboxJobs(userId: number) {
       location: jobs.location,
       url: jobs.url,
       salary: jobs.salary,
-      skills: answers.skills,
-      matchingSkills: answers.matchingSkills,
-      neutralSummary: answers.neutralSummary,
+      skills: claudeVerdicts.skills,
+      matchingSkills: claudeVerdicts.matchingSkills,
+      neutralSummary: claudeVerdicts.neutralSummary,
     })
-    .from(answers)
-    .innerJoin(jobs, eq(jobs.id, answers.jobId))
+    .from(claudeVerdicts)
+    .innerJoin(jobs, eq(jobs.id, claudeVerdicts.jobId))
     .leftJoin(
       grades,
-      and(eq(grades.jobId, answers.jobId), eq(grades.userId, answers.userId)),
+      and(
+        eq(grades.jobId, claudeVerdicts.jobId),
+        eq(grades.userId, claudeVerdicts.userId),
+      ),
     )
     .where(
       and(
-        eq(answers.userId, userId),
-        eq(answers.inInbox, true),
+        eq(claudeVerdicts.userId, userId),
+        eq(claudeVerdicts.inInbox, true),
         isNull(grades.id), // a deleted job keeps its grade, so it doesn't come back
         isNull(jobs.takenDownAt),
       ),
@@ -38,26 +41,29 @@ export async function getInboxJobs(userId: number) {
     .orderBy(desc(jobs.createdAt), desc(jobs.id));
 }
 
-/** Returns Claude's answers for this user's open jobs without a grade, newest job first. */
-export async function getUngradedAnswers(userId: number) {
+/** Returns the Claude verdicts for this user's open jobs without a grade, newest job first. */
+export async function getUngradedVerdicts(userId: number) {
   return (
     db
       .select({
-        id: answers.id,
-        relevant: answers.relevant,
-        failedChecks: answers.failedChecks,
-        inInbox: answers.inInbox,
+        id: claudeVerdicts.id,
+        relevant: claudeVerdicts.relevant,
+        failedCriteria: claudeVerdicts.failedCriteria,
+        inInbox: claudeVerdicts.inInbox,
       })
-      .from(answers)
-      .innerJoin(jobs, eq(jobs.id, answers.jobId))
-      // A left join keeps answers without a grade and leaves their grade empty.
+      .from(claudeVerdicts)
+      .innerJoin(jobs, eq(jobs.id, claudeVerdicts.jobId))
+      // A left join keeps verdicts without a grade and leaves their grade empty.
       .leftJoin(
         grades,
-        and(eq(grades.jobId, answers.jobId), eq(grades.userId, answers.userId)),
+        and(
+          eq(grades.jobId, claudeVerdicts.jobId),
+          eq(grades.userId, claudeVerdicts.userId),
+        ),
       )
       .where(
         and(
-          eq(answers.userId, userId),
+          eq(claudeVerdicts.userId, userId),
           isNull(grades.id),
           isNull(jobs.takenDownAt),
         ),
@@ -76,9 +82,9 @@ export async function countGrades(userId: number) {
   return row.total;
 }
 
-export async function addToInbox(answerIds: number[]) {
+export async function addToInbox(verdictIds: number[]) {
   await db
-    .update(answers)
+    .update(claudeVerdicts)
     .set({ inInbox: true })
-    .where(inArray(answers.id, answerIds));
+    .where(inArray(claudeVerdicts.id, verdictIds));
 }

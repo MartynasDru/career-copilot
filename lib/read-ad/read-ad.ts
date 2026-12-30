@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { skillRules } from "./skill-rules";
+import { skillRules } from "../shared/skill-rules";
 
 const client = new Anthropic({
   apiKey: process.env.API_KEY,

@@ -5,17 +5,20 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { deleteAddedAd, saveAddedAd } from "../lib/database/added-ads";
+import {
+  deleteUserAddedJob,
+  saveUserAddedJob,
+} from "../lib/database/user-added-jobs";
 import {
   deleteGradedJob,
-  gradeAddedJob,
+  gradeFeedJobFromLink,
   saveGrade,
 } from "../lib/database/grades";
 import { findFeedJob } from "../lib/database/jobs";
 import { getOwnerId } from "../lib/database/users";
 import { getJobId, loadAd } from "../lib/job-boards/load-ad";
-import { fetchLinkedJob } from "../lib/job-check/fetch-linked-job";
-import { readAd } from "../lib/job-check/read-ad";
+import { saveJobFromLink } from "../lib/fetch-jobs/save-job-from-link";
+import { readAd } from "../lib/read-ad/read-ad";
 
 const Id = z.int().positive();
 
@@ -73,7 +76,7 @@ export async function readAdLink(link: string) {
 
   // The id stays the same even if the link has extras like "?utm_source=…".
   const feedJob =
-    (await findFeedJob(url, getJobId(url))) ?? (await fetchLinkedJob(url));
+    (await findFeedJob(url, getJobId(url))) ?? (await saveJobFromLink(url));
 
   if (feedJob) {
     return { status: "in feed" as const, job: feedJob };
@@ -98,11 +101,11 @@ export async function readAdText(adText: string) {
   return readAd(RequiredText.parse(adText));
 }
 
-/** Saves an ad the user added, then shows the updated page. */
+/** Saves a user-added job, then shows the updated page. */
 export async function addAd(ad: z.input<typeof NewAd>) {
   const checkedAd = NewAd.parse(ad);
 
-  await saveAddedAd(await getOwnerId(), checkedAd);
+  await saveUserAddedJob(await getOwnerId(), checkedAd);
   refresh();
 }
 
@@ -111,14 +114,14 @@ export async function addFeedJob(jobId: number, reason: string) {
   const id = Id.parse(jobId);
   const checkedReason = Reason.parse(reason);
 
-  await gradeAddedJob(await getOwnerId(), id, checkedReason);
+  await gradeFeedJobFromLink(await getOwnerId(), id, checkedReason);
   refresh();
 }
 
-/** Takes an added ad off the list, then shows the updated page. */
-export async function deleteAd(adId: number) {
-  const id = Id.parse(adId);
+/** Takes a user-added job off the list, then shows the updated page. */
+export async function removeUserAddedJob(jobId: number) {
+  const id = Id.parse(jobId);
 
-  await deleteAddedAd(await getOwnerId(), id);
+  await deleteUserAddedJob(await getOwnerId(), id);
   refresh();
 }

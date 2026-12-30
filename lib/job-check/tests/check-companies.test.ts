@@ -12,7 +12,7 @@ const { addCloseMisses, getCompanies, fetchNewJobs, checkJobs } = vi.hoisted(
 
 vi.mock("../../database/companies", () => ({ getCompanies }));
 vi.mock("../add-close-misses", () => ({ addCloseMisses }));
-vi.mock("../fetch-new-jobs", () => ({ fetchNewJobs }));
+vi.mock("../../fetch-jobs/fetch-new-jobs", () => ({ fetchNewJobs }));
 vi.mock("../check-jobs", () => ({ checkJobs }));
 
 const bluefox = { name: "Bluefox", board: "greenhouse", boardId: "bluefox" };

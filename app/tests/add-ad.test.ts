@@ -2,31 +2,31 @@ import { beforeEach, expect, test, vi } from "vitest";
 import {
   addAd,
   addFeedJob,
-  deleteAd,
+  removeUserAddedJob,
   readAdLink,
   readAdText,
 } from "../actions";
 
 const mocks = vi.hoisted(() => ({
-  deleteAddedAd: vi.fn(),
-  fetchLinkedJob: vi.fn(),
+  deleteUserAddedJob: vi.fn(),
+  saveJobFromLink: vi.fn(),
   findFeedJob: vi.fn(),
-  gradeAddedJob: vi.fn(),
+  gradeFeedJobFromLink: vi.fn(),
   loadAd: vi.fn(),
   readAd: vi.fn(),
   refresh: vi.fn(),
-  saveAddedAd: vi.fn(),
+  saveUserAddedJob: vi.fn(),
   saveGrade: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ refresh: mocks.refresh }));
-vi.mock("../../lib/database/added-ads", () => ({
-  deleteAddedAd: mocks.deleteAddedAd,
-  saveAddedAd: mocks.saveAddedAd,
+vi.mock("../../lib/database/user-added-jobs", () => ({
+  deleteUserAddedJob: mocks.deleteUserAddedJob,
+  saveUserAddedJob: mocks.saveUserAddedJob,
 }));
 vi.mock("../../lib/database/grades", () => ({
   deleteGradedJob: vi.fn(),
-  gradeAddedJob: mocks.gradeAddedJob,
+  gradeFeedJobFromLink: mocks.gradeFeedJobFromLink,
   saveGrade: mocks.saveGrade,
 }));
 vi.mock("../../lib/database/jobs", () => ({
@@ -37,10 +37,10 @@ vi.mock("../../lib/job-boards/load-ad", async (importActual) => ({
   ...(await importActual<object>()), // keeps the real getJobId
   loadAd: mocks.loadAd,
 }));
-vi.mock("../../lib/job-check/fetch-linked-job", () => ({
-  fetchLinkedJob: mocks.fetchLinkedJob,
+vi.mock("../../lib/fetch-jobs/save-job-from-link", () => ({
+  saveJobFromLink: mocks.saveJobFromLink,
 }));
-vi.mock("../../lib/job-check/read-ad", () => ({ readAd: mocks.readAd }));
+vi.mock("../../lib/read-ad/read-ad", () => ({ readAd: mocks.readAd }));
 
 const url = "https://example.com/bluefox/1";
 const newAd = {
@@ -54,7 +54,7 @@ const newAd = {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.fetchLinkedJob.mockResolvedValue(null);
+  mocks.saveJobFromLink.mockResolvedValue(null);
   mocks.findFeedJob.mockResolvedValue(null);
   mocks.loadAd.mockResolvedValue(null);
 });
@@ -112,7 +112,7 @@ test.each([
 
 test("uses a new job from a listed company's feed, without Claude", async () => {
   const job = { id: 6, title: "Frontend Engineer", company: "Bluefox" };
-  mocks.fetchLinkedJob.mockResolvedValue(job);
+  mocks.saveJobFromLink.mockResolvedValue(job);
 
   expect(await readAdLink(url)).toEqual({ status: "in feed", job });
   expect(mocks.loadAd).not.toHaveBeenCalled();
@@ -120,34 +120,34 @@ test("uses a new job from a listed company's feed, without Claude", async () => 
 });
 
 // Grades are what the 20 graded jobs are counted from.
-test("saves an added ad without a grade, so it doesn't count towards the 20", async () => {
+test("saves a user-added job without a grade, so it doesn't count towards the 20", async () => {
   await addAd(newAd);
 
-  expect(mocks.saveAddedAd).toHaveBeenCalledExactlyOnceWith(1, {
+  expect(mocks.saveUserAddedJob).toHaveBeenCalledExactlyOnceWith(1, {
     ...newAd,
     reason: null,
   });
   expect(mocks.saveGrade).not.toHaveBeenCalled();
-  expect(mocks.gradeAddedJob).not.toHaveBeenCalled();
+  expect(mocks.gradeFeedJobFromLink).not.toHaveBeenCalled();
   expect(mocks.refresh).toHaveBeenCalledOnce();
 });
 
 test("grades a feed job instead of saving a copy", async () => {
   await addFeedJob(5, " Good team ");
 
-  expect(mocks.gradeAddedJob).toHaveBeenCalledExactlyOnceWith(
+  expect(mocks.gradeFeedJobFromLink).toHaveBeenCalledExactlyOnceWith(
     1,
     5,
     "Good team",
   );
-  expect(mocks.saveAddedAd).not.toHaveBeenCalled();
+  expect(mocks.saveUserAddedJob).not.toHaveBeenCalled();
   expect(mocks.refresh).toHaveBeenCalledOnce();
 });
 
-test("deletes an ad from the user's own list", async () => {
-  await deleteAd(5);
+test("deletes a user-added job from the user's own list", async () => {
+  await removeUserAddedJob(5);
 
-  expect(mocks.deleteAddedAd).toHaveBeenCalledExactlyOnceWith(1, 5);
+  expect(mocks.deleteUserAddedJob).toHaveBeenCalledExactlyOnceWith(1, 5);
   expect(mocks.refresh).toHaveBeenCalledOnce();
 });
 
@@ -158,7 +158,7 @@ test.each([
   { name: "an empty title", wrong: { title: "" } },
 ])("refuses to save $name", async ({ wrong }) => {
   await expect(addAd({ ...newAd, ...wrong })).rejects.toThrow();
-  expect(mocks.saveAddedAd).not.toHaveBeenCalled();
+  expect(mocks.saveUserAddedJob).not.toHaveBeenCalled();
 });
 
 test("doesn't send empty text to Claude", async () => {

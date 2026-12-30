@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { getProfile } from "./profile";
-import { skillRules } from "./skill-rules";
+import { skillRules } from "../shared/skill-rules";
 
 const client = new Anthropic({
   apiKey: process.env.API_KEY,
@@ -11,7 +11,7 @@ const client = new Anthropic({
 const JobReply = z.object({
   skills: z.array(z.string()),
   matchingSkills: z.array(z.string()),
-  failedChecks: z.array(z.enum(["role", "skills", "seniority", "location"])),
+  failedCriteria: z.array(z.enum(["role", "skills", "seniority", "location"])),
   reason: z.string(),
   relevant: z.boolean(),
   neutralSummary: z.string(),
@@ -28,9 +28,9 @@ const systemPrompt = `
 ${skillRules}
 
     You have to define if the job ad is relevant for a person with this CV and these preferences.
-    Relevant means "I'd seriously consider applying". A job is relevant only if all four checks pass:
+    Relevant means "I'd seriously consider applying". A job is relevant only if it meets all four criteria:
     - Role: it is one the person wants.
-    - Skills: there are at least 2 matching skills. If the "skills" list has only one skill, 1 is enough. If it is empty, this check passes.
+    - Skills: there are at least 2 matching skills. If the "skills" list has only one skill, 1 is enough. If it is empty, this criterion is met.
     - Seniority: the level fits.
     - Location: it fits.
 
@@ -41,8 +41,8 @@ ${skillRules}
     Matching skills are the skills from the "skills" list that the person has.  The person has a skill if the CV names it, or if their experience makes it almost certain (a senior front end engineer knows CSS).
     Copy the names exactly as they are in the "skills" list.  Return them as the "matchingSkills" property.
 
-    Every check that fails goes into the list and is returned as "failedChecks" property.
-    Relevant is returned as true or false. If there are no failed checks relevant is true otherwise it's false.
+    Every criterion that the job fails goes into the list and is returned as "failedCriteria" property.
+    Relevant is returned as true or false. If there are no failed criteria relevant is true otherwise it's false.
 
     Reason is one short sentence about why this job ad is relevant or not relevant.
 

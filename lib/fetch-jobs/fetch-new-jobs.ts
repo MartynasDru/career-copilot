@@ -1,7 +1,7 @@
 import type { Company } from "../database/companies";
 import { getAshbyJobs } from "../job-boards/ashby";
 import { getGreenhouseJobs } from "../job-boards/greenhouse";
-import { runInBatches } from "./run-in-batches";
+import { runInBatches } from "../shared/run-in-batches";
 import { getSavedJobIds, saveJob, updateTakenDownJobs } from "../database/jobs";
 
 const boardReaders = {

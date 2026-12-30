@@ -1,7 +1,7 @@
 import { getCompanies } from "../database/companies";
 import { addCloseMisses } from "./add-close-misses";
 import { checkJobs } from "./check-jobs";
-import { fetchNewJobs } from "./fetch-new-jobs";
+import { fetchNewJobs } from "../fetch-jobs/fetch-new-jobs";
 
 type Options = {
   userId: number;
@@ -30,7 +30,7 @@ export async function checkCompanies({ userId, limit }: Options) {
       console.error(`${name}: couldn't fetch new jobs`, error);
     }
 
-    // Runs even if the feed failed, because earlier jobs may still need an answer.
+    // Runs even if the feed failed, because earlier jobs may still need a verdict.
     const { checked, left } = await checkJobs({ userId, company: name, limit });
     console.log(`${name}: ${checked} checked, ${left} left`);
   }

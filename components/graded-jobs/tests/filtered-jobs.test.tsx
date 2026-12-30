@@ -5,19 +5,18 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { FilteredJobs } from "../filtered-jobs";
 
-const { addFeedJob, deleteAd, deleteJob, gradeJob, readAdLink } = vi.hoisted(
-  () => ({
+const { addFeedJob, removeUserAddedJob, deleteJob, gradeJob, readAdLink } =
+  vi.hoisted(() => ({
     addFeedJob: vi.fn(),
     readAdLink: vi.fn(),
-    deleteAd: vi.fn(),
+    removeUserAddedJob: vi.fn(),
     deleteJob: vi.fn(),
     gradeJob: vi.fn(),
-  }),
-);
+  }));
 
 vi.mock("@/app/actions", () => ({
   addFeedJob,
-  deleteAd,
+  removeUserAddedJob,
   deleteJob,
   gradeJob,
   readAdLink,
@@ -42,7 +41,7 @@ const badJob = {
   reason: null,
   gradedAt: "2026-12-18 10:00:00+00",
 };
-const addedAd = {
+const userAddedJob = {
   id: 1, // the same id as a job, because they are in different tables
   company: "Redowl",
   title: "Web Developer",
@@ -52,7 +51,7 @@ const addedAd = {
 };
 
 beforeEach(() => {
-  deleteAd.mockReset();
+  removeUserAddedJob.mockReset();
   deleteJob.mockReset();
   gradeJob.mockReset();
 });
@@ -79,7 +78,9 @@ test.each([
   { filter: "Saved", titles: ["Front End Engineer", "Web Developer"] },
   { filter: "Not a fit", titles: ["Sales Manager"] },
 ])('"$filter" shows the right jobs', async ({ filter, titles }) => {
-  render(<FilteredJobs jobs={[savedJob, badJob]} addedAds={[addedAd]} />);
+  render(
+    <FilteredJobs jobs={[savedJob, badJob]} userAddedJobs={[userAddedJob]} />,
+  );
 
   await userEvent.click(screen.getByRole("button", { name: filter }));
 
@@ -87,7 +88,7 @@ test.each([
 });
 
 test("a grade can be changed, starting from the saved reason", async () => {
-  render(<FilteredJobs jobs={[savedJob]} addedAds={[]} />);
+  render(<FilteredJobs jobs={[savedJob]} userAddedJobs={[]} />);
 
   await clickOnFirstCard("Change grade");
   await userEvent.type(
@@ -106,7 +107,7 @@ test("a grade can be changed, starting from the saved reason", async () => {
 
 test("deletes a job only after I confirm", async () => {
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-  render(<FilteredJobs jobs={[savedJob]} addedAds={[]} />);
+  render(<FilteredJobs jobs={[savedJob]} userAddedJobs={[]} />);
 
   await clickOnFirstCard("Delete");
   expect(deleteJob).not.toHaveBeenCalled();
@@ -120,7 +121,7 @@ test("only a taken-down ad says so", () => {
   render(
     <FilteredJobs
       jobs={[savedJob, { ...badJob, takenDownAt: "2026-12-20 10:00:00+00" }]}
-      addedAds={[]}
+      userAddedJobs={[]}
     />,
   );
 
@@ -130,27 +131,27 @@ test("only a taken-down ad says so", () => {
   within(takenDown).getByText("This ad was taken down."); // throws if missing
 });
 
-test("an added ad can be deleted, but not regraded", async () => {
+test("a user-added job can be deleted, but not regraded", async () => {
   vi.spyOn(window, "confirm").mockReturnValue(true);
-  render(<FilteredJobs jobs={[]} addedAds={[addedAd]} />);
+  render(<FilteredJobs jobs={[]} userAddedJobs={[userAddedJob]} />);
 
   expect(screen.queryByRole("button", { name: "Change grade" })).toBeNull();
 
   await clickOnFirstCard("Delete");
-  expect(deleteAd).toHaveBeenCalledExactlyOnceWith(1);
+  expect(removeUserAddedJob).toHaveBeenCalledExactlyOnceWith(1);
   expect(deleteJob).not.toHaveBeenCalled();
 });
 
 test("the tip counts every saved job until there are 3", () => {
   const { rerender } = render(
-    <FilteredJobs jobs={[savedJob, badJob]} addedAds={[addedAd]} />,
+    <FilteredJobs jobs={[savedJob, badJob]} userAddedJobs={[userAddedJob]} />,
   );
   screen.getByText(/Saved so far: 2/); // throws if missing
 
   rerender(
     <FilteredJobs
       jobs={[savedJob, { ...savedJob, id: 3 }]}
-      addedAds={[addedAd]}
+      userAddedJobs={[userAddedJob]}
     />,
   );
   expect(screen.queryByText(/Saved so far/)).toBeNull();
@@ -161,7 +162,7 @@ test("says which ad was added, and closes the form", async () => {
     status: "in feed",
     job: { id: 1, title: "Front End Engineer", company: "Bluefox" },
   });
-  render(<FilteredJobs jobs={[savedJob]} addedAds={[]} />);
+  render(<FilteredJobs jobs={[savedJob]} userAddedJobs={[]} />);
 
   await userEvent.click(screen.getByRole("button", { name: "+ Add ad" }));
   await userEvent.type(
