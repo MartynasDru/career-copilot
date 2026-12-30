@@ -4,7 +4,7 @@ One row per change to the job check prompt, measured with `npm run eval`. Each s
 
 | Date       | Prompt change | Graded jobs | Matches | Good jobs missed | Bad jobs let through |
 | ---------- | ------------- | ----------- | ------- | ---------------- | -------------------- |
-| 2026-12-30 | Baseline      | 23          | 18 / 17 | 1 / 4            | 4 / 2                |
+| 2026-12-30 | Baseline      | 23          | 17 / 20 | 3 / 1            | 3 / 2                |
 
 - Scores are only comparable on the same graded jobs. After grading more, run the eval again before changing the prompt and add the result as a new baseline.
 - A 1-job difference is noise.
