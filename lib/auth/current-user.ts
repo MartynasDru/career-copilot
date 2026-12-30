@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { findUserId } from "../database/users";
 import { authOptions } from "./auth-options";
+import { LOGIN_PAGE } from "./login-page";
 
 /** The id of the logged-in user, or null if nobody is logged in. */
 export async function getUserId() {
@@ -15,5 +16,5 @@ export async function getUserId() {
  * code after this call doesn't run.
  */
 export async function requireUserId() {
-  return (await getUserId()) ?? redirect("/api/auth/signin");
+  return (await getUserId()) ?? redirect(LOGIN_PAGE);
 }
