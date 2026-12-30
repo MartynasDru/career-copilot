@@ -30,7 +30,7 @@ export async function checkCompanies({ userId, limit }: Options) {
       console.error(`${name}: couldn't fetch new jobs`, error);
     }
 
-    // Runs even if the feed failed, because earlier jobs may still need an answer.
+    // Runs even if the feed failed, because earlier jobs may still need a verdict.
     const { checked, left } = await checkJobs({ userId, company: name, limit });
     console.log(`${name}: ${checked} checked, ${left} left`);
   }

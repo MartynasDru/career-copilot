@@ -29,6 +29,13 @@
       "when": 1798017900040,
       "tag": "0003_add_added_ads",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798618676721,
+      "tag": "0004_rename_answers_to_claude_verdicts",
+      "breakpoints": true
     }
   ]
 }

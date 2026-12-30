@@ -1,52 +1,52 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { addCloseMisses } from "../add-close-misses";
 
-const { addToInbox, countGrades, getUngradedAnswers } = vi.hoisted(() => ({
+const { addToInbox, countGrades, getUngradedVerdicts } = vi.hoisted(() => ({
   addToInbox: vi.fn(),
   countGrades: vi.fn(),
-  getUngradedAnswers: vi.fn(),
+  getUngradedVerdicts: vi.fn(),
 }));
 
 vi.mock("../../database/inbox", () => ({
   addToInbox,
   countGrades,
-  getUngradedAnswers,
+  getUngradedVerdicts,
 }));
 
-const pick = { relevant: true, failedChecks: [], inInbox: true };
+const pick = { relevant: true, failedCriteria: [], inInbox: true };
 const closeMiss = {
   relevant: false,
-  failedChecks: ["location"],
+  failedCriteria: ["location"],
   inInbox: false,
 };
 const farMiss = {
   relevant: false,
-  failedChecks: ["role", "skills"],
+  failedCriteria: ["role", "skills"],
   inInbox: false,
 };
 const addedMiss = { ...closeMiss, inInbox: true };
 
-type TestAnswer = typeof closeMiss;
+type TestVerdict = typeof closeMiss;
 
-/** Saves the answers with the ids 1, 2, 3… */
-function setAnswers(...list: TestAnswer[]) {
-  getUngradedAnswers.mockResolvedValue(
-    list.map((answer, index) => ({ id: index + 1, ...answer })),
+/** Saves the verdicts with the ids 1, 2, 3… */
+function setVerdicts(...list: TestVerdict[]) {
+  getUngradedVerdicts.mockResolvedValue(
+    list.map((verdict, index) => ({ id: index + 1, ...verdict })),
   );
 }
 
-function repeat(answer: TestAnswer, times: number) {
-  return Array.from({ length: times }, () => answer);
+function repeat(verdict: TestVerdict, times: number) {
+  return Array.from({ length: times }, () => verdict);
 }
 
 beforeEach(() => {
   addToInbox.mockReset();
   countGrades.mockReset().mockResolvedValue(0);
-  getUngradedAnswers.mockReset();
+  getUngradedVerdicts.mockReset();
 });
 
-test("adds only jobs that failed exactly one check, newest first", async () => {
-  setAnswers(pick, pick, farMiss, closeMiss, farMiss, closeMiss, closeMiss);
+test("adds only jobs that failed exactly one of the criteria, newest first", async () => {
+  setVerdicts(pick, pick, farMiss, closeMiss, farMiss, closeMiss, closeMiss);
 
   await addCloseMisses(1);
 
@@ -60,14 +60,14 @@ test.each([
   "close misses are $share of the inbox with $grades graded jobs",
   async ({ grades, added }) => {
     countGrades.mockResolvedValue(grades);
-    setAnswers(...repeat(pick, 8), ...repeat(closeMiss, 20));
+    setVerdicts(...repeat(pick, 8), ...repeat(closeMiss, 20));
 
     expect(await addCloseMisses(1)).toBe(added);
   },
 );
 
 test("counts the close misses that already wait in the inbox", async () => {
-  setAnswers(
+  setVerdicts(
     ...repeat(pick, 6),
     ...repeat(addedMiss, 4),
     ...repeat(closeMiss, 20),
@@ -77,15 +77,15 @@ test("counts the close misses that already wait in the inbox", async () => {
 });
 
 test("adds up to 5 in total when there are no picks", async () => {
-  setAnswers(...repeat(closeMiss, 20));
+  setVerdicts(...repeat(closeMiss, 20));
   expect(await addCloseMisses(1)).toBe(5);
 
-  setAnswers(...repeat(addedMiss, 5), ...repeat(closeMiss, 15));
+  setVerdicts(...repeat(addedMiss, 5), ...repeat(closeMiss, 15));
   expect(await addCloseMisses(1)).toBe(0);
 });
 
 test("adds nothing when the inbox already has more than enough", async () => {
-  setAnswers(pick, ...repeat(addedMiss, 4), closeMiss);
+  setVerdicts(pick, ...repeat(addedMiss, 4), closeMiss);
 
   expect(await addCloseMisses(1)).toBe(0);
   expect(addToInbox).not.toHaveBeenCalled();

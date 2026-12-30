@@ -1,5 +1,5 @@
 import { runInBatches } from "./run-in-batches";
-import { getUncheckedJobs, saveAnswer } from "../database/jobs";
+import { getUncheckedJobs, saveClaudeVerdict } from "../database/jobs";
 import { askClaudeAboutJob } from "./ask-claude";
 
 type Options = {
@@ -9,15 +9,19 @@ type Options = {
   limit?: number;
 };
 
-/** Sends saved jobs this user has no answer for to Claude, and saves each answer as it arrives. */
+/** Sends saved jobs this user has no verdict for to Claude, and saves each verdict as it arrives. */
 export async function checkJobs({ userId, company, limit }: Options) {
   const uncheckedJobs = await getUncheckedJobs(userId, company);
   const jobsToCheck = uncheckedJobs.slice(0, limit);
 
-  // A failed job gets no answer, so the next check tries it again.
+  // A failed job gets no verdict, so the next check tries it again.
   const failed = await runInBatches(jobsToCheck, async (job) => {
-    const answer = await askClaudeAboutJob(job.adText, job.title, job.location);
-    await saveAnswer(userId, job.id, answer);
+    const verdict = await askClaudeAboutJob(
+      job.adText,
+      job.title,
+      job.location,
+    );
+    await saveClaudeVerdict(userId, job.id, verdict);
   });
 
   return {

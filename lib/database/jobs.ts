@@ -7,12 +7,12 @@ import {
   notInArray,
   sql,
 } from "drizzle-orm";
-import { answers, jobs } from "../../drizzle/schema";
+import { claudeVerdicts, jobs } from "../../drizzle/schema";
 import { db } from "./db";
 import type { askClaudeAboutJob } from "../job-check/ask-claude";
 
 type NewJob = typeof jobs.$inferInsert;
-type Answer = Awaited<ReturnType<typeof askClaudeAboutJob>>;
+type ClaudeVerdict = Awaited<ReturnType<typeof askClaudeAboutJob>>;
 
 /** Returns the job board ids of one company's saved jobs. */
 export async function getSavedJobIds(company: string) {
@@ -35,7 +35,7 @@ export async function findFeedJob(url: string, externalId: string | null) {
   return job ?? null;
 }
 
-/** Returns one company's open jobs that have no answer for this user. */
+/** Returns one company's open jobs that have no verdict for this user. */
 export async function getUncheckedJobs(userId: number, company: string) {
   return (
     db
@@ -46,15 +46,18 @@ export async function getUncheckedJobs(userId: number, company: string) {
         adText: jobs.adText,
       })
       .from(jobs)
-      // A left join keeps jobs without an answer and leaves their answer empty.
+      // A left join keeps jobs without a verdict and leaves their verdict empty.
       .leftJoin(
-        answers,
-        and(eq(answers.jobId, jobs.id), eq(answers.userId, userId)),
+        claudeVerdicts,
+        and(
+          eq(claudeVerdicts.jobId, jobs.id),
+          eq(claudeVerdicts.userId, userId),
+        ),
       )
       .where(
         and(
           eq(jobs.company, company),
-          isNull(answers.id),
+          isNull(claudeVerdicts.id),
           isNull(jobs.takenDownAt),
         ),
       )
@@ -106,15 +109,15 @@ export async function updateTakenDownJobs(company: string, feedIds: string[]) {
   });
 }
 
-/** Saves Claude's answer. Its picks go straight to the inbox. */
-export async function saveAnswer(
+/** Saves the Claude verdict. Claude's picks go straight to the inbox. */
+export async function saveClaudeVerdict(
   userId: number,
   jobId: number,
-  answer: Answer,
+  verdict: ClaudeVerdict,
 ) {
-  // If two checks run at once, the first answer stays.
+  // If two checks run at once, the first verdict stays.
   await db
-    .insert(answers)
-    .values({ userId, jobId, ...answer, inInbox: answer.relevant })
+    .insert(claudeVerdicts)
+    .values({ userId, jobId, ...verdict, inInbox: verdict.relevant })
     .onConflictDoNothing();
 }

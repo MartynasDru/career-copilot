@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { saveAnswer } from "../jobs";
+import { saveClaudeVerdict } from "../jobs";
 
 const { values } = vi.hoisted(() => ({
   values: vi.fn(() => ({ onConflictDoNothing: vi.fn() })),
@@ -12,10 +12,10 @@ test.each([
   { name: "puts a job Claude picked in the inbox", relevant: true },
   { name: "keeps a job Claude rejected out of the inbox", relevant: false },
 ])("$name", async ({ relevant }) => {
-  await saveAnswer(1, 2, {
+  await saveClaudeVerdict(1, 2, {
     skills: ["React"],
     matchingSkills: ["React"],
-    failedChecks: relevant ? [] : ["location"],
+    failedCriteria: relevant ? [] : ["location"],
     reason: "A short reason.",
     relevant,
     neutralSummary: "A front end job.",

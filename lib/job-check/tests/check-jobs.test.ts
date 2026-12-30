@@ -1,21 +1,23 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { checkJobs } from "../check-jobs";
 
-const { askClaudeAboutJob, getUncheckedJobs, saveAnswer } = vi.hoisted(() => ({
-  askClaudeAboutJob: vi.fn(),
-  getUncheckedJobs: vi.fn(),
-  saveAnswer: vi.fn(),
-}));
+const { askClaudeAboutJob, getUncheckedJobs, saveClaudeVerdict } = vi.hoisted(
+  () => ({
+    askClaudeAboutJob: vi.fn(),
+    getUncheckedJobs: vi.fn(),
+    saveClaudeVerdict: vi.fn(),
+  }),
+);
 
 vi.mock("../ask-claude", () => ({ askClaudeAboutJob }));
-vi.mock("../../database/jobs", () => ({ getUncheckedJobs, saveAnswer }));
+vi.mock("../../database/jobs", () => ({ getUncheckedJobs, saveClaudeVerdict }));
 
 const options = { userId: 1, company: "Bluefox" };
-const answer = { relevant: true };
+const verdict = { relevant: true };
 
-// A small fake database: the saved jobs, and "user-job" for each saved answer.
+// A small fake database: the saved jobs, and "user-job" for each saved verdict.
 let savedJobs: ReturnType<typeof makeJob>[];
-let answered: Set<string>;
+let checkedJobs: Set<string>;
 
 function makeJob(id: number) {
   return { id, title: `Job ${id}`, location: "Remote", adText: `Ad ${id}` };
@@ -29,21 +31,21 @@ function sentToClaude() {
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   savedJobs = [1, 2, 3].map(makeJob);
-  answered = new Set();
-  askClaudeAboutJob.mockReset().mockResolvedValue(answer);
+  checkedJobs = new Set();
+  askClaudeAboutJob.mockReset().mockResolvedValue(verdict);
   getUncheckedJobs
     .mockReset()
     .mockImplementation(async (userId: number) =>
-      savedJobs.filter((job) => !answered.has(`${userId}-${job.id}`)),
+      savedJobs.filter((job) => !checkedJobs.has(`${userId}-${job.id}`)),
     );
-  saveAnswer
+  saveClaudeVerdict
     .mockReset()
     .mockImplementation(async (userId: number, jobId: number) => {
-      answered.add(`${userId}-${jobId}`);
+      checkedJobs.add(`${userId}-${jobId}`);
     });
 });
 
-test("an answered job isn't sent to Claude again", async () => {
+test("a checked job isn't sent to Claude again", async () => {
   await checkJobs(options);
   askClaudeAboutJob.mockClear();
   savedJobs.push(makeJob(4));
@@ -54,7 +56,7 @@ test("an answered job isn't sent to Claude again", async () => {
   expect(result).toEqual({ checked: 1, failed: 0, left: 0 });
 });
 
-test("a job answered for one user is still checked for another", async () => {
+test("a job checked for one user is still checked for another", async () => {
   await checkJobs(options);
   askClaudeAboutJob.mockClear();
 
@@ -63,7 +65,7 @@ test("a job answered for one user is still checked for another", async () => {
   expect(sentToClaude()).toEqual(["Job 1", "Job 2", "Job 3"]);
 });
 
-test("sends the saved ad to Claude and saves the answer for the user", async () => {
+test("sends the saved ad to Claude and saves the verdict for the user", async () => {
   savedJobs = [makeJob(1)];
 
   await checkJobs(options);
@@ -73,11 +75,11 @@ test("sends the saved ad to Claude and saves the answer for the user", async () 
     "Job 1",
     "Remote",
   );
-  expect(saveAnswer).toHaveBeenCalledExactlyOnceWith(1, 1, answer);
+  expect(saveClaudeVerdict).toHaveBeenCalledExactlyOnceWith(1, 1, verdict);
 });
 
 test("the limit counts only jobs sent to Claude", async () => {
-  answered.add("1-1");
+  checkedJobs.add("1-1");
 
   const result = await checkJobs({ ...options, limit: 1 });
 
@@ -94,14 +96,16 @@ test("checks every job when there are more than fit in one batch", async () => {
   expect(result.checked).toBe(25);
 });
 
-test("a failed job gets no answer and doesn't stop the others", async () => {
+test("a failed job gets no verdict and doesn't stop the others", async () => {
   askClaudeAboutJob.mockImplementation(async (_text, title: string) => {
     if (title === "Job 2") throw new Error("broken reply");
-    return answer;
+    return verdict;
   });
 
   const result = await checkJobs(options);
 
-  expect(saveAnswer.mock.calls.map(([, jobId]) => jobId)).toEqual([1, 3]);
+  expect(saveClaudeVerdict.mock.calls.map(([, jobId]) => jobId)).toEqual([
+    1, 3,
+  ]);
   expect(result).toEqual({ checked: 2, failed: 1, left: 0 });
 });
