@@ -4,11 +4,12 @@ import {
   inArray,
   isNotNull,
   isNull,
+  lt,
   notInArray,
   or,
   sql,
 } from "drizzle-orm";
-import { claudeVerdicts, grades, jobs } from "../../drizzle/schema";
+import { claudeVerdicts, grades, jobs, users } from "../../drizzle/schema";
 import { db } from "./db";
 import type { askClaudeAboutJob } from "../job-check/ask-claude";
 
@@ -37,13 +38,16 @@ export async function findFeedJob(url: string, externalId: string | null) {
 }
 
 /**
- * Returns one company's open jobs that have no verdict for this user. With
- * recheck, also the ones that have a verdict but no grade.
+ * Which ungraded jobs to check again, besides the ones without a verdict:
+ * "outdated" means checked before the CV or preferences last changed.
  */
+export type Recheck = "none" | "outdated" | "all";
+
+/** Returns one company's open jobs that need a check for this user. */
 export async function getJobsToCheck(
   userId: number,
   company: string,
-  recheck = false,
+  recheck: Recheck = "none",
 ) {
   return (
     db
@@ -69,9 +73,17 @@ export async function getJobsToCheck(
       .where(
         and(
           eq(jobs.company, company),
-          recheck
-            ? or(isNull(claudeVerdicts.id), isNull(grades.id))
-            : isNull(claudeVerdicts.id),
+          or(
+            isNull(claudeVerdicts.id),
+            recheck === "none"
+              ? undefined // leaves this part out
+              : and(
+                  isNull(grades.id),
+                  recheck === "outdated"
+                    ? lt(claudeVerdicts.createdAt, getProfileChangedAt(userId))
+                    : undefined,
+                ),
+          ),
           isNull(jobs.takenDownAt),
         ),
       )
@@ -79,6 +91,14 @@ export async function getJobsToCheck(
       // to other jobs each time.
       .orderBy(sql`${claudeVerdicts.createdAt} asc nulls first`, jobs.id)
   );
+}
+
+/** A small query inside a bigger one, so the times are compared in the database. */
+function getProfileChangedAt(userId: number) {
+  return db
+    .select({ profileChangedAt: users.profileChangedAt })
+    .from(users)
+    .where(eq(users.id, userId));
 }
 
 /** Saves a job. A job that is already saved gets the latest ad. */

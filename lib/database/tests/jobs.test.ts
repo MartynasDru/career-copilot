@@ -59,10 +59,19 @@ test("a normal check gets only jobs without a verdict", async () => {
 });
 
 test("a recheck also gets jobs with a verdict, but not graded ones", async () => {
-  await getJobsToCheck(7, "Bluefox", true);
+  await getJobsToCheck(7, "Bluefox", "all");
 
   const [, where] = runQuery.mock.calls[0][0].split(" where ");
   expect(where).toContain(
     '("claude_verdicts"."id" is null or "grades"."id" is null)',
+  );
+});
+
+test("after a profile change, only ungraded jobs checked before it are outdated", async () => {
+  await getJobsToCheck(7, "Bluefox", "outdated");
+
+  const [query] = runQuery.mock.calls[0];
+  expect(query).toContain(
+    '("claude_verdicts"."id" is null or ("grades"."id" is null and "claude_verdicts"."created_at" < (select "profile_changed_at" from "users"',
   );
 });

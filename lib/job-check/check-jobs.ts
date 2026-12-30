@@ -24,7 +24,11 @@ export async function checkJobs({
   profile,
   recheck,
 }: Options) {
-  const allJobs = await getJobsToCheck(userId, company, recheck);
+  const allJobs = await getJobsToCheck(
+    userId,
+    company,
+    recheck ? "all" : "none",
+  );
   const jobsToCheck = allJobs.slice(0, limit);
 
   // A failed job gets no new verdict, so the next check tries it again.

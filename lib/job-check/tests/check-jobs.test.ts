@@ -46,9 +46,9 @@ beforeEach(() => {
   getJobsToCheck
     .mockReset()
     .mockImplementation(
-      async (userId: number, _company: string, recheck?: boolean) =>
+      async (userId: number, _company: string, recheck: string) =>
         savedJobs.filter(
-          (job) => recheck || !checkedJobs.has(`${userId}-${job.id}`),
+          (job) => recheck === "all" || !checkedJobs.has(`${userId}-${job.id}`),
         ),
     );
   saveClaudeVerdict
@@ -76,7 +76,7 @@ test("a recheck sends checked jobs again and saves the new verdicts", async () =
 
   const result = await checkJobs({ ...options, recheck: true, limit: 2 });
 
-  expect(getJobsToCheck).toHaveBeenLastCalledWith(1, "Bluefox", true);
+  expect(getJobsToCheck).toHaveBeenLastCalledWith(1, "Bluefox", "all");
   expect(sentToClaude()).toEqual(["Job 1", "Job 2"]);
   expect(saveClaudeVerdict).toHaveBeenCalledTimes(2);
   expect(result).toEqual({ checked: 2, failed: 0, left: 1 });

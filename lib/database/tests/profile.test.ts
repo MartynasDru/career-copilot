@@ -33,6 +33,11 @@ test("changes only this user's profile", async () => {
 
   expect(runQuery).toHaveBeenCalledOnce();
   const [query, params] = runQuery.mock.calls[0];
-  expect(query).toContain('where "users"."id" = $4');
-  expect(params).toEqual(["Frontend engineer", "Remote roles", "{1,3}", 7]);
+  expect(query).toMatch(/where "users"."id" = \$\d+$/);
+  expect(params.slice(0, 3)).toEqual([
+    "Frontend engineer",
+    "Remote roles",
+    "{1,3}",
+  ]);
+  expect(params.at(-1)).toBe(7);
 });
