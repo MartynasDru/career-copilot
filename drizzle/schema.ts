@@ -155,14 +155,14 @@ export const grades = pgTable(
 );
 
 /**
- * Ads the user added by hand, always graded relevant. They are kept apart from
+ * Jobs the user found and added by hand, always relevant. They are kept apart from
  * jobs and grades, so the feeds, the grade count and the eval never include them.
  */
-export const addedAds = pgTable(
-  "added_ads",
+export const userAddedJobs = pgTable(
+  "user_added_jobs",
   {
     id: integer().primaryKey().generatedAlwaysAsIdentity({
-      name: "added_ads_id_seq",
+      name: "user_added_jobs_id_seq",
       startWith: 1,
       increment: 1,
       minValue: 1,
@@ -180,15 +180,15 @@ export const addedAds = pgTable(
     addedAt: timestamp("added_at", { withTimezone: true, mode: "string" })
       .default(sql`CURRENT_TIMESTAMP`)
       .notNull(),
-    /** Set when the user deletes the ad. The ad stays for learning. */
+    /** Set when the user deletes the job. It stays for learning. */
     deletedAt: timestamp("deleted_at", { withTimezone: true, mode: "string" }),
   },
   (table) => [
     foreignKey({
       columns: [table.userId],
       foreignColumns: [users.id],
-      name: "added_ads_user_id_fkey",
+      name: "user_added_jobs_user_id_fkey",
     }),
-    unique("added_ads_user_id_url_key").on(table.userId, table.url),
+    unique("user_added_jobs_user_id_url_key").on(table.userId, table.url),
   ],
 );

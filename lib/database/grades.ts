@@ -31,7 +31,7 @@ export async function saveGrade(
  * Grades a feed job relevant because the user added its link by hand. Unlike
  * saveGrade, this also brings back a job the user deleted earlier.
  */
-export async function gradeAddedJob(
+export async function gradeFeedJobFromLink(
   userId: number,
   jobId: number,
   reason: string | null,

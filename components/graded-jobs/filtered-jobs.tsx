@@ -1,11 +1,11 @@
 "use client"; // Runs in the browser, because the filters react to clicks.
 
 import { useState } from "react";
-import type { AddedAd } from "@/lib/database/added-ads";
+import type { UserAddedJob } from "@/lib/database/user-added-jobs";
 import type { GradedJob } from "@/lib/database/grades";
 import { Button } from "../shared/button";
 import { AddAdForm } from "./add-ad-form";
-import { AddedAdCard } from "./added-ad-card";
+import { UserAddedJobCard } from "./user-added-job-card";
 import { GradedJobCard } from "./graded-job-card";
 
 const filters = ["All", "Saved", "Not a fit"] as const;
@@ -15,17 +15,17 @@ const SUGGESTED_JOBS = 3;
 
 type FilteredJobsProps = {
   jobs: GradedJob[];
-  addedAds: AddedAd[];
+  userAddedJobs: UserAddedJob[];
 };
 
-export function FilteredJobs({ jobs, addedAds }: FilteredJobsProps) {
+export function FilteredJobs({ jobs, userAddedJobs }: FilteredJobsProps) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [isAdding, setIsAdding] = useState(false);
   const [addedTitle, setAddedTitle] = useState<string | null>(null);
 
-  // Some added ads are saved as graded jobs, so both lists count.
+  // A link to a feed job is saved as a graded job, so both lists count.
   const savedCount =
-    jobs.filter((job) => job.relevant).length + addedAds.length;
+    jobs.filter((job) => job.relevant).length + userAddedJobs.length;
 
   // Both lists together, last graded or added first.
   const shownCards = [
@@ -37,9 +37,9 @@ export function FilteredJobs({ jobs, addedAds }: FilteredJobsProps) {
         date: job.gradedAt,
         card: <GradedJobCard key={`job-${job.id}`} job={job} />,
       })),
-    ...(filter === "Not a fit" ? [] : addedAds).map((ad) => ({
-      date: ad.addedAt,
-      card: <AddedAdCard key={`ad-${ad.id}`} ad={ad} />,
+    ...(filter === "Not a fit" ? [] : userAddedJobs).map((job) => ({
+      date: job.addedAt,
+      card: <UserAddedJobCard key={`user-added-${job.id}`} job={job} />,
     })),
   ].sort((a, b) => (a.date < b.date ? 1 : -1));
 

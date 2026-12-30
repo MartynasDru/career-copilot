@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { getAddedAds } from "@/lib/database/added-ads";
+import { getUserAddedJobs } from "@/lib/database/user-added-jobs";
 import { getGradedJobs } from "@/lib/database/grades";
 import { getOwnerId } from "@/lib/database/users";
 import { FilteredJobs } from "./filtered-jobs";
@@ -9,10 +9,10 @@ export async function GradedJobs() {
   await connection(); // reads the database on every visit, as in Inbox
 
   const userId = await getOwnerId();
-  const [jobs, addedAds] = await Promise.all([
+  const [jobs, userAddedJobs] = await Promise.all([
     getGradedJobs(userId),
-    getAddedAds(userId),
+    getUserAddedJobs(userId),
   ]);
 
-  return <FilteredJobs jobs={jobs} addedAds={addedAds} />;
+  return <FilteredJobs jobs={jobs} userAddedJobs={userAddedJobs} />;
 }
