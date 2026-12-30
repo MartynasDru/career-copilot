@@ -7,6 +7,7 @@ type TextFieldProps = {
   type?: "text" | "url";
   placeholder?: string;
   required?: boolean;
+  disabled?: boolean;
 };
 
 export function TextField({
@@ -17,10 +18,12 @@ export function TextField({
   type = "text",
   ...props
 }: TextFieldProps) {
-  const className = "mt-1 block w-full rounded-md border border-line p-2";
+  // text-base is 16 px. With smaller text, iPhones zoom in when you tap the field.
+  const className =
+    "mt-1 block w-full rounded-lg border border-line bg-background px-3 py-2 text-base text-foreground";
 
   return (
-    <label className="block">
+    <label className="block text-sm text-muted">
       {label}
       {rows ? (
         <textarea

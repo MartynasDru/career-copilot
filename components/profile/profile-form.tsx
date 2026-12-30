@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { updateProfile } from "@/app/actions";
 import type { getProfile } from "@/lib/database/profile";
 import { Button } from "../shared/button";
+import { ErrorMessage } from "../shared/error-message";
 import { TextField } from "../shared/text-field";
 import { useSaving } from "../shared/use-saving";
 
@@ -66,7 +67,7 @@ export function ProfileForm({ profile, companies }: ProfileFormProps) {
           required
         />
         <fieldset>
-          <legend>Companies to look for jobs at</legend>
+          <legend className="text-muted">Companies to look for jobs at</legend>
           <div className="mt-2 space-y-2">
             {companies.map(({ id, name }) => (
               <label key={id} className="flex items-center gap-2">
@@ -80,19 +81,19 @@ export function ProfileForm({ profile, companies }: ProfileFormProps) {
             ))}
           </div>
         </fieldset>
-        <Button type="submit">Save</Button>
+        <Button type="submit" look="main">
+          Save
+        </Button>
       </fieldset>
       {isSaving && <p role="status">Saving…</p>}
       {message === "saved" && <p role="status">Your profile is saved.</p>}
       {message === "no companies" && (
-        <p role="alert" className="text-error">
-          Choose at least one company.
-        </p>
+        <ErrorMessage>Choose at least one company.</ErrorMessage>
       )}
       {hasFailed && (
-        <p role="alert" className="text-error">
+        <ErrorMessage>
           Your profile wasn&apos;t saved. Please check the fields and try again.
-        </p>
+        </ErrorMessage>
       )}
     </form>
   );

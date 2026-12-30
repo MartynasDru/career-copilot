@@ -1,3 +1,4 @@
+import { ErrorMessage } from "../shared/error-message";
 import { getLoginError } from "./get-login-error";
 import { SignInButton } from "./sign-in-button";
 
@@ -12,15 +13,11 @@ export async function Login({ searchParams }: LoginProps) {
   const message = getLoginError(error);
 
   return (
-    <>
-      {message && (
-        <p role="alert" className="mt-6 text-error">
-          {message}
-        </p>
-      )}
+    <div className="mt-6 space-y-6">
+      {message && <ErrorMessage>{message}</ErrorMessage>}
       <SignInButton
         returnTo={typeof callbackUrl === "string" ? callbackUrl : "/"}
       />
-    </>
+    </div>
   );
 }

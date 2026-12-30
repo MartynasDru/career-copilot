@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { gradeJob } from "@/app/actions";
 import { Button } from "./button";
+import { ErrorMessage } from "./error-message";
+import { TextField } from "./text-field";
 import { useSaving } from "./use-saving";
 
 type GradeFormProps = {
@@ -25,16 +27,13 @@ export function GradeForm({ jobId, savedReason, onSaved }: GradeFormProps) {
 
   return (
     <div className="space-y-3 text-sm">
-      <label className="block">
-        Reason (optional)
-        <textarea
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-          disabled={isSaving}
-          rows={2}
-          className="mt-1 block w-full rounded-md border border-line p-2"
-        />
-      </label>
+      <TextField
+        label="Reason (optional)"
+        value={reason}
+        onChange={setReason}
+        disabled={isSaving}
+        rows={2}
+      />
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => saveGrade(true)} disabled={isSaving}>
           Relevant, keep it
@@ -44,9 +43,9 @@ export function GradeForm({ jobId, savedReason, onSaved }: GradeFormProps) {
         </Button>
       </div>
       {hasFailed && (
-        <p role="alert" className="text-error">
+        <ErrorMessage>
           Your grade wasn&apos;t saved. Please try again.
-        </p>
+        </ErrorMessage>
       )}
     </div>
   );
