@@ -12,7 +12,16 @@ const { askClaudeAboutJob, getUncheckedJobs, saveClaudeVerdict } = vi.hoisted(
 vi.mock("../ask-claude", () => ({ askClaudeAboutJob }));
 vi.mock("../../database/jobs", () => ({ getUncheckedJobs, saveClaudeVerdict }));
 
-const options = { userId: 1, company: "Bluefox" };
+const pastGrades = [
+  {
+    title: "Accountant",
+    company: "Redowl",
+    skills: ["Excel"],
+    relevant: false,
+    reason: null,
+  },
+];
+const options = { userId: 1, company: "Bluefox", pastGrades };
 const verdict = { relevant: true };
 
 // A small fake database: the saved jobs, and "user-job" for each saved verdict.
@@ -65,7 +74,7 @@ test("a job checked for one user is still checked for another", async () => {
   expect(sentToClaude()).toEqual(["Job 1", "Job 2", "Job 3"]);
 });
 
-test("sends the saved ad to Claude and saves the verdict for the user", async () => {
+test("sends the saved ad and the past grades to Claude and saves the verdict for the user", async () => {
   savedJobs = [makeJob(1)];
 
   await checkJobs(options);
@@ -74,6 +83,7 @@ test("sends the saved ad to Claude and saves the verdict for the user", async ()
     "Ad 1",
     "Job 1",
     "Remote",
+    pastGrades,
   );
   expect(saveClaudeVerdict).toHaveBeenCalledExactlyOnceWith(1, 1, verdict);
 });

@@ -2,6 +2,7 @@ import { getCompanies } from "../database/companies";
 import { addCloseMisses } from "./add-close-misses";
 import { checkJobs } from "./check-jobs";
 import { fetchNewJobs } from "../fetch-jobs/fetch-new-jobs";
+import { getPastGrades } from "../database/past-grades";
 
 type Options = {
   userId: number;
@@ -19,6 +20,8 @@ export async function checkCompanies({ userId, limit }: Options) {
     );
   }
 
+  const pastGrades = await getPastGrades(userId);
+
   for (const company of companies) {
     const { name } = company;
 
@@ -31,7 +34,12 @@ export async function checkCompanies({ userId, limit }: Options) {
     }
 
     // Runs even if the feed failed, because earlier jobs may still need a verdict.
-    const { checked, left } = await checkJobs({ userId, company: name, limit });
+    const { checked, left } = await checkJobs({
+      userId,
+      company: name,
+      limit,
+      pastGrades,
+    });
     console.log(`${name}: ${checked} checked, ${left} left`);
   }
 
