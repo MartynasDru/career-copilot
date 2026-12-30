@@ -21,7 +21,8 @@ const pastGrades = [
     reason: null,
   },
 ];
-const options = { userId: 1, company: "Bluefox", pastGrades };
+const profile = { cv: "Engineer", preferences: "Remote" };
+const options = { userId: 1, company: "Bluefox", pastGrades, profile };
 const verdict = { relevant: true };
 
 // A small fake database: the saved jobs, and "user-job" for each saved verdict.
@@ -74,7 +75,7 @@ test("a job checked for one user is still checked for another", async () => {
   expect(sentToClaude()).toEqual(["Job 1", "Job 2", "Job 3"]);
 });
 
-test("sends the saved ad and the past grades to Claude and saves the verdict for the user", async () => {
+test("sends the saved ad, the past grades and the profile to Claude and saves the verdict for the user", async () => {
   savedJobs = [makeJob(1)];
 
   await checkJobs(options);
@@ -84,6 +85,7 @@ test("sends the saved ad and the past grades to Claude and saves the verdict for
     "Job 1",
     "Remote",
     pastGrades,
+    profile,
   );
   expect(saveClaudeVerdict).toHaveBeenCalledExactlyOnceWith(1, 1, verdict);
 });

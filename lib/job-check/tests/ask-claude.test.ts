@@ -13,13 +13,10 @@ vi.mock("@anthropic-ai/sdk", () => ({
   },
 }));
 
-// Replaces the real profile, so tests never read the personal files.
-vi.mock("../profile", () => ({
-  getProfile: async () => ({
-    cv: "Frontend engineer, React and TypeScript",
-    preferences: "Remote roles",
-  }),
-}));
+const profile = {
+  cv: "Frontend engineer, React and TypeScript",
+  preferences: "Remote roles",
+};
 
 beforeEach(() => {
   parse.mockReset();
@@ -41,6 +38,7 @@ test("sends the job and the profile to Claude and returns its verdict", async ()
     "Frontend Engineer",
     "Vilnius",
     [],
+    profile,
   );
 
   expect(result).toEqual(verdict);
@@ -66,14 +64,26 @@ test("returns every failed criterion of a rejected job", async () => {
   parse.mockResolvedValue({ parsed_output: verdict });
 
   expect(
-    await askClaudeAboutJob("Bluefox is hiring.", "Accountant", "New York", []),
+    await askClaudeAboutJob(
+      "Bluefox is hiring.",
+      "Accountant",
+      "New York",
+      [],
+      profile,
+    ),
   ).toEqual(verdict);
 });
 
 /** The text between the <ug> tags in the message sent to Claude. */
 async function getSentGrades(pastGrades: PastGrade[]) {
   parse.mockResolvedValue({ parsed_output: {} });
-  await askClaudeAboutJob("Bluefox is hiring.", "Any", "Remote", pastGrades);
+  await askClaudeAboutJob(
+    "Bluefox is hiring.",
+    "Any",
+    "Remote",
+    pastGrades,
+    profile,
+  );
 
   const message: string = parse.mock.calls[0][0].messages[0].content;
   return message.match(/<ug>([\s\S]*)<\/ug>/)?.[1];
@@ -119,6 +129,12 @@ test("throws when Claude's reply can't be read, instead of returning no verdict"
   parse.mockResolvedValue({ parsed_output: null });
 
   await expect(
-    askClaudeAboutJob("Bluefox is hiring.", "Accountant", "New York", []),
+    askClaudeAboutJob(
+      "Bluefox is hiring.",
+      "Accountant",
+      "New York",
+      [],
+      profile,
+    ),
   ).rejects.toThrow("Claude failed to check this job ad");
 });

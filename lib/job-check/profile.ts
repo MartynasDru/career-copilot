@@ -1,37 +1,18 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { getProfile, type Profile } from "../database/profile";
 
-export type Profile = {
-  cv: string;
-  preferences: string;
-};
+/** The part of the profile that Claude reads. */
+export type CvAndPreferences = Pick<Profile, "cv" | "preferences">;
 
-/** Reads the CV and "What I'm looking for" from the git-ignored data folder. */
-export async function getProfile(): Promise<Profile> {
-  const [cv, preferences] = await Promise.all([
-    readDataFile("cv.txt"),
-    readDataFile("preferences.txt"),
-  ]);
+/** Returns the saved profile, or throws if the user hasn't filled it in yet. */
+export async function getFilledProfile(userId: number): Promise<Profile> {
+  const { cv, preferences, selectedCompanyIds } = await getProfile(userId);
 
-  return { cv, preferences };
-}
-
-async function readDataFile(name: string) {
-  let text: string;
-
-  try {
-    text = await readFile(path.join(process.cwd(), "data", name), "utf8");
-  } catch (error) {
-    // `cause` keeps the original error, in case the file exists but can't be read.
-    throw new Error(`Couldn't read data/${name}. Does the file exist?`, {
-      cause: error,
-    });
+  // Without this, Claude would judge the jobs against an empty CV.
+  if (!cv || !preferences || !selectedCompanyIds) {
+    throw new Error(
+      "The profile is empty. Open the Profile page, fill it in and save it.",
+    );
   }
 
-  // Without this, Claude would judge the job against an empty CV.
-  if (text.trim() === "") {
-    throw new Error(`data/${name} is empty`);
-  }
-
-  return text.trim();
+  return { cv, preferences, selectedCompanyIds };
 }

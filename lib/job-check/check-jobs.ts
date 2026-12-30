@@ -2,11 +2,13 @@ import { runInBatches } from "../shared/run-in-batches";
 import { getUncheckedJobs, saveClaudeVerdict } from "../database/jobs";
 import { askClaudeAboutJob } from "./ask-claude";
 import { PastGrade } from "../database/past-grades";
+import type { CvAndPreferences } from "./profile";
 
 type Options = {
   userId: number;
   company: string;
   pastGrades: PastGrade[];
+  profile: CvAndPreferences;
   /** The most jobs to send to Claude. Without it, all unchecked jobs are sent. */
   limit?: number;
 };
@@ -17,6 +19,7 @@ export async function checkJobs({
   company,
   limit,
   pastGrades,
+  profile,
 }: Options) {
   const uncheckedJobs = await getUncheckedJobs(userId, company);
   const jobsToCheck = uncheckedJobs.slice(0, limit);
@@ -28,6 +31,7 @@ export async function checkJobs({
       job.title,
       job.location,
       pastGrades,
+      profile,
     );
     await saveClaudeVerdict(userId, job.id, verdict);
   });

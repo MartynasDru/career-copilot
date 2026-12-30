@@ -1,6 +1,7 @@
 import { getEvalJobs } from "../database/eval-jobs";
 import { getPastGrades } from "../database/past-grades";
 import { askClaudeAboutJob } from "../job-check/ask-claude";
+import { getFilledProfile } from "../job-check/profile";
 import { runInBatches } from "../shared/run-in-batches";
 
 export type EvalResults = {
@@ -20,6 +21,7 @@ export async function evalJobCheck(userId: number) {
   const gradedJobs = await getEvalJobs(userId);
 
   const pastGrades = await getPastGrades(userId);
+  const profile = await getFilledProfile(userId);
 
   const results: EvalResults = {
     withoutGrades: [],
@@ -34,6 +36,7 @@ export async function evalJobCheck(userId: number) {
         title,
         location,
         [],
+        profile,
       );
       const withGrades = await askClaudeAboutJob(
         adText,
@@ -42,6 +45,7 @@ export async function evalJobCheck(userId: number) {
         pastGrades.filter(
           (grade) => !(grade.company === company && grade.title === title),
         ),
+        profile,
       );
 
       results.withoutGrades.push({
