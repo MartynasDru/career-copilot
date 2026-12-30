@@ -18,7 +18,7 @@ export function GradedJobCard({ job }: { job: GradedJob }) {
 
   return (
     <li
-      className={`space-y-2 rounded-lg border border-foreground/20 p-3 text-sm ${
+      className={`space-y-2 rounded-lg border border-line p-3 text-sm ${
         isTakenDown ? "bg-foreground/5" : ""
       }`}
     >
@@ -58,7 +58,7 @@ export function GradedJobCard({ job }: { job: GradedJob }) {
         />
       )}
       {hasFailed && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
+        <p role="alert" className="text-error">
           The job wasn&apos;t deleted. Please try again.
         </p>
       )}

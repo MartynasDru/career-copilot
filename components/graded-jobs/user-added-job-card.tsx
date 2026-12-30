@@ -14,7 +14,7 @@ export function UserAddedJobCard({ job }: { job: UserAddedJob }) {
   }
 
   return (
-    <li className="space-y-2 rounded-lg border border-foreground/20 p-3 text-sm">
+    <li className="space-y-2 rounded-lg border border-line p-3 text-sm">
       <div>
         <h3 className="font-semibold">{job.title}</h3>
         <p>{job.company} · Added by you</p>
@@ -37,7 +37,7 @@ export function UserAddedJobCard({ job }: { job: UserAddedJob }) {
         </Button>
       </div>
       {hasFailed && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
+        <p role="alert" className="text-error">
           The ad wasn&apos;t deleted. Please try again.
         </p>
       )}

@@ -14,7 +14,7 @@ export async function Login({ searchParams }: LoginProps) {
   return (
     <>
       {message && (
-        <p role="alert" className="mt-6 text-red-700 dark:text-red-400">
+        <p role="alert" className="mt-6 text-error">
           {message}
         </p>
       )}

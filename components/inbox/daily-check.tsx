@@ -76,7 +76,7 @@ export function DailyCheck({ lastCheckDay, children }: DailyCheckProps) {
   return (
     <>
       {state === "failed" && (
-        <p role="alert" className="mt-6 text-red-700 dark:text-red-400">
+        <p role="alert" className="mt-6 text-error">
           Couldn&apos;t look for new jobs. Please reload the page to try again.
         </p>
       )}

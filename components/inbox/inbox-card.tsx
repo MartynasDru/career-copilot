@@ -6,7 +6,7 @@ export function InboxCard({ job }: { job: InboxJob }) {
   const { skills, matchingSkills } = job;
 
   return (
-    <li className="space-y-3 rounded-lg border border-foreground/20 p-4">
+    <li className="space-y-3 rounded-lg border border-line p-4">
       <div>
         <h2 className="font-semibold">{job.title}</h2>
         <p className="text-sm opacity-70">

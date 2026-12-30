@@ -85,12 +85,12 @@ export function ProfileForm({ profile, companies }: ProfileFormProps) {
       {isSaving && <p role="status">Saving…</p>}
       {message === "saved" && <p role="status">Your profile is saved.</p>}
       {message === "no companies" && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
+        <p role="alert" className="text-error">
           Choose at least one company.
         </p>
       )}
       {hasFailed && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
+        <p role="alert" className="text-error">
           Your profile wasn&apos;t saved. Please check the fields and try again.
         </p>
       )}

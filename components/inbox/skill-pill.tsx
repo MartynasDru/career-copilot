@@ -6,8 +6,8 @@ type SkillPillProps = {
 
 export function SkillPill({ name, isMine }: SkillPillProps) {
   const color = isMine
-    ? "bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100"
-    : "bg-foreground/10";
+    ? "bg-positive-surface text-positive"
+    : "bg-control text-muted";
 
   return <li className={`rounded-full px-3 py-1 ${color}`}>{name}</li>;
 }

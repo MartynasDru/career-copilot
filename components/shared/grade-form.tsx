@@ -32,7 +32,7 @@ export function GradeForm({ jobId, savedReason, onSaved }: GradeFormProps) {
           onChange={(event) => setReason(event.target.value)}
           disabled={isSaving}
           rows={2}
-          className="mt-1 block w-full rounded-md border border-foreground/20 p-2"
+          className="mt-1 block w-full rounded-md border border-line p-2"
         />
       </label>
       <div className="flex flex-wrap gap-2">
@@ -44,7 +44,7 @@ export function GradeForm({ jobId, savedReason, onSaved }: GradeFormProps) {
         </Button>
       </div>
       {hasFailed && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
+        <p role="alert" className="text-error">
           Your grade wasn&apos;t saved. Please try again.
         </p>
       )}

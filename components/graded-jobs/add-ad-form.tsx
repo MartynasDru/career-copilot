@@ -77,7 +77,7 @@ export function AddAdForm({ onSaved }: AddAdFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-3 rounded-lg border border-foreground/20 p-4 text-sm"
+      className="space-y-3 rounded-lg border border-line p-4 text-sm"
     >
       {/* Switches off every field at once while the app is working. */}
       <fieldset disabled={isSaving} className="space-y-3">
@@ -146,7 +146,7 @@ export function AddAdForm({ onSaved }: AddAdFormProps) {
         <p role="status">{isLastStep ? "Saving…" : "Reading the ad…"}</p>
       )}
       {hasFailed && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
+        <p role="alert" className="text-error">
           {isLastStep ? "It wasn't saved." : "The ad couldn't be read."} Please
           check the fields and try again.
         </p>

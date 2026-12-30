@@ -17,8 +17,7 @@ export function TextField({
   type = "text",
   ...props
 }: TextFieldProps) {
-  const className =
-    "mt-1 block w-full rounded-md border border-foreground/20 p-2";
+  const className = "mt-1 block w-full rounded-md border border-line p-2";
 
   return (
     <label className="block">
