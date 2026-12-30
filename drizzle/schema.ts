@@ -6,6 +6,7 @@ import {
   unique,
   foreignKey,
   boolean,
+  date,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -25,6 +26,27 @@ export const users = pgTable("users", {
   preferences: text(),
   /** Empty means all companies. Ids of companies no longer in the table are ignored. */
   selectedCompanyIds: integer("selected_company_ids").array(),
+  /**
+   * When the CV or preferences last changed. Ungraded jobs checked before it need
+   * another check. Selecting companies doesn't count.
+   */
+  profileChangedAt: timestamp("profile_changed_at", {
+    withTimezone: true,
+    mode: "string",
+  }),
+  /**
+   * The user's local date when a check last finished, e.g. "2026-12-30". Empty
+   * before the first one, and after the user selects a new company.
+   */
+  lastCheckDay: date("last_check_day", { mode: "string" }),
+  /**
+   * Until this moment one tab or device is running a check step, and the others
+   * wait. It passes by itself if the server stops halfway.
+   */
+  checkLockedUntil: timestamp("check_locked_until", {
+    withTimezone: true,
+    mode: "string",
+  }),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
     .default(sql`CURRENT_TIMESTAMP`)
     .notNull(),
