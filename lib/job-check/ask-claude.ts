@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { getProfile } from "./profile";
+import type { CvAndPreferences } from "./profile";
 import { skillRules } from "../shared/skill-rules";
 import { PastGrade } from "../database/past-grades";
 
@@ -62,9 +62,8 @@ export async function askClaudeAboutJob(
   title: string,
   location: string,
   pastGrades: PastGrade[],
+  { cv, preferences }: CvAndPreferences,
 ) {
-  const { cv, preferences } = await getProfile();
-
   const response = await client.messages.parse({
     max_tokens: 16000,
     system: systemPrompt,

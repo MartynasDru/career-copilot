@@ -34,9 +34,10 @@ export function parseCompanies(text: string): Company[] {
 }
 
 /** Returns every company in the table. */
-export async function getCompanies(): Promise<Company[]> {
+export async function getCompanies() {
   return db
     .select({
+      id: companies.id,
       name: companies.name,
       board: companies.board,
       boardId: companies.boardId,

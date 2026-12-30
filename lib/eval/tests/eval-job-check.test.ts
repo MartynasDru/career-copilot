@@ -1,16 +1,21 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { evalJobCheck } from "../eval-job-check";
 
-const { getEvalJobs, getPastGrades, askClaudeAboutJob } = vi.hoisted(() => ({
-  getEvalJobs: vi.fn(),
-  getPastGrades: vi.fn(),
-  askClaudeAboutJob: vi.fn(),
-}));
+const { getEvalJobs, getFilledProfile, getPastGrades, askClaudeAboutJob } =
+  vi.hoisted(() => ({
+    getEvalJobs: vi.fn(),
+    getFilledProfile: vi.fn(),
+    getPastGrades: vi.fn(),
+    askClaudeAboutJob: vi.fn(),
+  }));
 
 // Replaces the database and Claude, so tests are free and need no key.
 vi.mock("../../database/eval-jobs", () => ({ getEvalJobs }));
 vi.mock("../../database/past-grades", () => ({ getPastGrades }));
+vi.mock("../../job-check/profile", () => ({ getFilledProfile }));
 vi.mock("../../job-check/ask-claude", () => ({ askClaudeAboutJob }));
+
+const profile = { cv: "Engineer", preferences: "Remote" };
 
 const job1 = {
   id: 1,
@@ -53,6 +58,7 @@ function getSentGrades(adText: string) {
 
 beforeEach(() => {
   getEvalJobs.mockReset().mockResolvedValue([job1, job2]);
+  getFilledProfile.mockReset().mockResolvedValue(profile);
   getPastGrades.mockReset().mockResolvedValue([grade1, grade2, userAddedJob]);
   askClaudeAboutJob
     .mockReset()
@@ -66,6 +72,15 @@ test("asks about each job without grades, then with all grades but its own", asy
   expect(getPastGrades).toHaveBeenCalledExactlyOnceWith(7);
   expect(getSentGrades("First ad")).toEqual([[], [grade2, userAddedJob]]);
   expect(getSentGrades("Second ad")).toEqual([[], [grade1, userAddedJob]]);
+});
+
+test("sends the user's saved profile with every call", async () => {
+  await evalJobCheck(7);
+
+  expect(getFilledProfile).toHaveBeenCalledExactlyOnceWith(7);
+  expect(askClaudeAboutJob.mock.calls.map((call) => call[4])).toEqual(
+    Array(4).fill(profile),
+  );
 });
 
 test("hides the grades of the same job posted for other cities", async () => {

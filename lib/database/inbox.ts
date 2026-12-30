@@ -1,5 +1,20 @@
-import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
-import { claudeVerdicts, grades, jobs } from "../../drizzle/schema";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  notExists,
+  sql,
+} from "drizzle-orm";
+import {
+  claudeVerdicts,
+  companies,
+  grades,
+  jobs,
+  users,
+} from "../../drizzle/schema";
 import { db } from "./db";
 
 export type InboxJob = Awaited<ReturnType<typeof getInboxJobs>>[number];
@@ -36,9 +51,30 @@ export async function getInboxJobs(userId: number) {
         eq(claudeVerdicts.inInbox, true),
         isNull(grades.id), // a deleted job keeps its grade, so it doesn't come back
         isNull(jobs.takenDownAt),
+        isNotUnselected(userId),
       ),
     )
     .orderBy(desc(jobs.createdAt), desc(jobs.id));
+}
+
+/**
+ * Leaves out jobs of companies this user unselected. Before the first profile
+ * save nothing is selected or unselected, so every job stays.
+ */
+function isNotUnselected(userId: number) {
+  return notExists(
+    db
+      .select({ id: companies.id })
+      .from(companies)
+      .innerJoin(users, eq(users.id, userId))
+      .where(
+        and(
+          eq(companies.name, jobs.company),
+          // "<> all" means the id is not in the list.
+          sql`${companies.id} <> all(${users.selectedCompanyIds})`,
+        ),
+      ),
+  );
 }
 
 /** Returns the Claude verdicts for this user's open jobs without a grade, newest job first. */
@@ -66,6 +102,7 @@ export async function getUngradedVerdicts(userId: number) {
           eq(claudeVerdicts.userId, userId),
           isNull(grades.id),
           isNull(jobs.takenDownAt),
+          isNotUnselected(userId),
         ),
       )
       .orderBy(desc(jobs.createdAt), desc(jobs.id))
