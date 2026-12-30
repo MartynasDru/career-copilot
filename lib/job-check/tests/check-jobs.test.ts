@@ -74,7 +74,7 @@ test("a recheck sends checked jobs again and saves the new verdicts", async () =
   askClaudeAboutJob.mockClear();
   saveClaudeVerdict.mockClear();
 
-  const result = await checkJobs({ ...options, recheck: true, limit: 2 });
+  const result = await checkJobs({ ...options, recheck: "all", limit: 2 });
 
   expect(getJobsToCheck).toHaveBeenLastCalledWith(1, "Bluefox", "all");
   expect(sentToClaude()).toEqual(["Job 1", "Job 2"]);

@@ -19,7 +19,7 @@ async function main() {
     await checkCompanies({
       userId: await getOwnerId(),
       limit,
-      recheck: values.recheck,
+      recheck: values.recheck ? "all" : "none",
     });
   } finally {
     // An open database connection would keep the command running.

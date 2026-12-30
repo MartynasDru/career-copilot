@@ -63,11 +63,11 @@ test("fetches and checks every company, with the limit, past grades and profile 
 });
 
 test("passes recheck on to every company", async () => {
-  await checkCompanies({ userId: 1, recheck: true });
+  await checkCompanies({ userId: 1, recheck: "all" });
 
   expect(checkJobs.mock.calls.map(([options]) => options.recheck)).toEqual([
-    true,
-    true,
+    "all",
+    "all",
   ]);
 });
 

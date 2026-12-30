@@ -1,5 +1,9 @@
 import { runInBatches } from "../shared/run-in-batches";
-import { getJobsToCheck, saveClaudeVerdict } from "../database/jobs";
+import {
+  getJobsToCheck,
+  saveClaudeVerdict,
+  type Recheck,
+} from "../database/jobs";
 import { askClaudeAboutJob } from "./ask-claude";
 import { PastGrade } from "../database/past-grades";
 import type { CvAndPreferences } from "./profile";
@@ -11,8 +15,8 @@ type Options = {
   profile: CvAndPreferences;
   /** The most jobs to send to Claude. Without it, all of them are sent. */
   limit?: number;
-  /** Also sends ungraded jobs that already have a verdict, and replaces it. */
-  recheck?: boolean;
+  /** Which ungraded jobs with a verdict to send again. The new verdict replaces the old one. */
+  recheck?: Recheck;
 };
 
 /** Sends saved jobs to Claude, and saves each verdict as it arrives. */
@@ -24,11 +28,7 @@ export async function checkJobs({
   profile,
   recheck,
 }: Options) {
-  const allJobs = await getJobsToCheck(
-    userId,
-    company,
-    recheck ? "all" : "none",
-  );
+  const allJobs = await getJobsToCheck(userId, company, recheck);
   const jobsToCheck = allJobs.slice(0, limit);
 
   // A failed job gets no new verdict, so the next check tries it again.

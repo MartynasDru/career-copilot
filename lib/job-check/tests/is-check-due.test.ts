@@ -7,7 +7,7 @@ const { getLastCheckDay, getProfile } = vi.hoisted(() => ({
 }));
 
 // Tests never connect to the real database.
-vi.mock("../../database/last-check-day", () => ({ getLastCheckDay }));
+vi.mock("../../database/check-state", () => ({ getLastCheckDay }));
 vi.mock("../../database/profile", () => ({ getProfile }));
 
 const profile = {

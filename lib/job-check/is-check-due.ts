@@ -1,4 +1,4 @@
-import { getLastCheckDay } from "../database/last-check-day";
+import { getLastCheckDay } from "../database/check-state";
 import { getProfile } from "../database/profile";
 
 /**
