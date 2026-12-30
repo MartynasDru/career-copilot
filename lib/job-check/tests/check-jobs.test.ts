@@ -1,16 +1,16 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { checkJobs } from "../check-jobs";
 
-const { askClaudeAboutJob, getUncheckedJobs, saveClaudeVerdict } = vi.hoisted(
+const { askClaudeAboutJob, getJobsToCheck, saveClaudeVerdict } = vi.hoisted(
   () => ({
     askClaudeAboutJob: vi.fn(),
-    getUncheckedJobs: vi.fn(),
+    getJobsToCheck: vi.fn(),
     saveClaudeVerdict: vi.fn(),
   }),
 );
 
 vi.mock("../ask-claude", () => ({ askClaudeAboutJob }));
-vi.mock("../../database/jobs", () => ({ getUncheckedJobs, saveClaudeVerdict }));
+vi.mock("../../database/jobs", () => ({ getJobsToCheck, saveClaudeVerdict }));
 
 const pastGrades = [
   {
@@ -43,10 +43,13 @@ beforeEach(() => {
   savedJobs = [1, 2, 3].map(makeJob);
   checkedJobs = new Set();
   askClaudeAboutJob.mockReset().mockResolvedValue(verdict);
-  getUncheckedJobs
+  getJobsToCheck
     .mockReset()
-    .mockImplementation(async (userId: number) =>
-      savedJobs.filter((job) => !checkedJobs.has(`${userId}-${job.id}`)),
+    .mockImplementation(
+      async (userId: number, _company: string, recheck?: boolean) =>
+        savedJobs.filter(
+          (job) => recheck || !checkedJobs.has(`${userId}-${job.id}`),
+        ),
     );
   saveClaudeVerdict
     .mockReset()
@@ -64,6 +67,19 @@ test("a checked job isn't sent to Claude again", async () => {
 
   expect(sentToClaude()).toEqual(["Job 4"]);
   expect(result).toEqual({ checked: 1, failed: 0, left: 0 });
+});
+
+test("a recheck sends checked jobs again and saves the new verdicts", async () => {
+  await checkJobs(options);
+  askClaudeAboutJob.mockClear();
+  saveClaudeVerdict.mockClear();
+
+  const result = await checkJobs({ ...options, recheck: true, limit: 2 });
+
+  expect(getJobsToCheck).toHaveBeenLastCalledWith(1, "Bluefox", true);
+  expect(sentToClaude()).toEqual(["Job 1", "Job 2"]);
+  expect(saveClaudeVerdict).toHaveBeenCalledTimes(2);
+  expect(result).toEqual({ checked: 2, failed: 0, left: 1 });
 });
 
 test("a job checked for one user is still checked for another", async () => {

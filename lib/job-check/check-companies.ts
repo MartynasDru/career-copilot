@@ -9,10 +9,12 @@ type Options = {
   userId: number;
   /** The most jobs to send to Claude per company, so the first one can't use up the whole limit. */
   limit?: number;
+  /** Also checks ungraded jobs that were checked before, e.g. after a profile change. */
+  recheck?: boolean;
 };
 
 /** Fetches and checks the jobs of every company the user selected, and prints the results. */
-export async function checkCompanies({ userId, limit }: Options) {
+export async function checkCompanies({ userId, limit, recheck }: Options) {
   const companies = await getCompanies();
 
   if (companies.length === 0) {
@@ -53,6 +55,7 @@ export async function checkCompanies({ userId, limit }: Options) {
       limit,
       pastGrades,
       profile,
+      recheck,
     });
     console.log(`${name}: ${checked} checked, ${left} left`);
   }

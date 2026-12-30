@@ -62,6 +62,15 @@ test("fetches and checks every company, with the limit, past grades and profile 
   ]);
 });
 
+test("passes recheck on to every company", async () => {
+  await checkCompanies({ userId: 1, recheck: true });
+
+  expect(checkJobs.mock.calls.map(([options]) => options.recheck)).toEqual([
+    true,
+    true,
+  ]);
+});
+
 test("skips companies the user didn't select", async () => {
   getFilledProfile.mockResolvedValue({ ...profile, selectedCompanyIds: [2] });
 

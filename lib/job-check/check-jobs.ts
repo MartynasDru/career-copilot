@@ -1,5 +1,5 @@
 import { runInBatches } from "../shared/run-in-batches";
-import { getUncheckedJobs, saveClaudeVerdict } from "../database/jobs";
+import { getJobsToCheck, saveClaudeVerdict } from "../database/jobs";
 import { askClaudeAboutJob } from "./ask-claude";
 import { PastGrade } from "../database/past-grades";
 import type { CvAndPreferences } from "./profile";
@@ -9,22 +9,25 @@ type Options = {
   company: string;
   pastGrades: PastGrade[];
   profile: CvAndPreferences;
-  /** The most jobs to send to Claude. Without it, all unchecked jobs are sent. */
+  /** The most jobs to send to Claude. Without it, all of them are sent. */
   limit?: number;
+  /** Also sends ungraded jobs that already have a verdict, and replaces it. */
+  recheck?: boolean;
 };
 
-/** Sends saved jobs this user has no verdict for to Claude, and saves each verdict as it arrives. */
+/** Sends saved jobs to Claude, and saves each verdict as it arrives. */
 export async function checkJobs({
   userId,
   company,
   limit,
   pastGrades,
   profile,
+  recheck,
 }: Options) {
-  const uncheckedJobs = await getUncheckedJobs(userId, company);
-  const jobsToCheck = uncheckedJobs.slice(0, limit);
+  const allJobs = await getJobsToCheck(userId, company, recheck);
+  const jobsToCheck = allJobs.slice(0, limit);
 
-  // A failed job gets no verdict, so the next check tries it again.
+  // A failed job gets no new verdict, so the next check tries it again.
   const failed = await runInBatches(jobsToCheck, async (job) => {
     const verdict = await askClaudeAboutJob(
       job.adText,
@@ -39,6 +42,6 @@ export async function checkJobs({
   return {
     checked: jobsToCheck.length - failed,
     failed,
-    left: uncheckedJobs.length - jobsToCheck.length,
+    left: allJobs.length - jobsToCheck.length,
   };
 }

@@ -5,7 +5,9 @@ import { getOwnerId } from "../lib/database/users";
 
 // parseArgs stops on an unknown option or extra value, so a typo can't
 // start a check of every job.
-const { values } = parseArgs({ options: { limit: { type: "string" } } });
+const { values } = parseArgs({
+  options: { limit: { type: "string" }, recheck: { type: "boolean" } },
+});
 const limit = values.limit === undefined ? undefined : Number(values.limit);
 
 if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
@@ -14,7 +16,11 @@ if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
 
 async function main() {
   try {
-    await checkCompanies({ userId: await getOwnerId(), limit });
+    await checkCompanies({
+      userId: await getOwnerId(),
+      limit,
+      recheck: values.recheck,
+    });
   } finally {
     // An open database connection would keep the command running.
     await db.$client.end();

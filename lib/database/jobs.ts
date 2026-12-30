@@ -5,9 +5,10 @@ import {
   isNotNull,
   isNull,
   notInArray,
+  or,
   sql,
 } from "drizzle-orm";
-import { claudeVerdicts, jobs } from "../../drizzle/schema";
+import { claudeVerdicts, grades, jobs } from "../../drizzle/schema";
 import { db } from "./db";
 import type { askClaudeAboutJob } from "../job-check/ask-claude";
 
@@ -35,8 +36,15 @@ export async function findFeedJob(url: string, externalId: string | null) {
   return job ?? null;
 }
 
-/** Returns one company's open jobs that have no verdict for this user. */
-export async function getUncheckedJobs(userId: number, company: string) {
+/**
+ * Returns one company's open jobs that have no verdict for this user. With
+ * recheck, also the ones that have a verdict but no grade.
+ */
+export async function getJobsToCheck(
+  userId: number,
+  company: string,
+  recheck = false,
+) {
   return (
     db
       .select({
@@ -54,14 +62,22 @@ export async function getUncheckedJobs(userId: number, company: string) {
           eq(claudeVerdicts.userId, userId),
         ),
       )
+      .leftJoin(
+        grades,
+        and(eq(grades.jobId, jobs.id), eq(grades.userId, userId)),
+      )
       .where(
         and(
           eq(jobs.company, company),
-          isNull(claudeVerdicts.id),
+          recheck
+            ? or(isNull(claudeVerdicts.id), isNull(grades.id))
+            : isNull(claudeVerdicts.id),
           isNull(jobs.takenDownAt),
         ),
       )
-      .orderBy(jobs.id)
+      // New jobs first, then the oldest verdicts, so rechecks with a limit move on
+      // to other jobs each time.
+      .orderBy(sql`${claudeVerdicts.createdAt} asc nulls first`, jobs.id)
   );
 }
 
@@ -109,15 +125,25 @@ export async function updateTakenDownJobs(company: string, feedIds: string[]) {
   });
 }
 
-/** Saves the Claude verdict. Claude's picks go straight to the inbox. */
+/**
+ * Saves the Claude verdict, or replaces the one from an earlier check. Claude's
+ * picks go straight to the inbox, and a job already there stays.
+ */
 export async function saveClaudeVerdict(
   userId: number,
   jobId: number,
   verdict: ClaudeVerdict,
 ) {
-  // If two checks run at once, the first verdict stays.
   await db
     .insert(claudeVerdicts)
     .values({ userId, jobId, ...verdict, inInbox: verdict.relevant })
-    .onConflictDoNothing();
+    .onConflictDoUpdate({
+      target: [claudeVerdicts.userId, claudeVerdicts.jobId],
+      set: {
+        ...verdict,
+        // "excluded" is Postgres's name for the new row that met an existing one.
+        inInbox: sql`${claudeVerdicts.inInbox} or excluded.in_inbox`,
+        createdAt: sql`CURRENT_TIMESTAMP`,
+      },
+    });
 }
