@@ -50,6 +50,13 @@
       "when": 1798639460035,
       "tag": "0006_add_profile_to_users",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798641808244,
+      "tag": "0007_add_check_columns_to_users",
+      "breakpoints": true
     }
   ]
 }
