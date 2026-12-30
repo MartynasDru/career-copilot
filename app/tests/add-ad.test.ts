@@ -9,7 +9,7 @@ import {
 
 const mocks = vi.hoisted(() => ({
   deleteUserAddedJob: vi.fn(),
-  fetchLinkedJob: vi.fn(),
+  saveJobFromLink: vi.fn(),
   findFeedJob: vi.fn(),
   gradeFeedJobFromLink: vi.fn(),
   loadAd: vi.fn(),
@@ -37,10 +37,10 @@ vi.mock("../../lib/job-boards/load-ad", async (importActual) => ({
   ...(await importActual<object>()), // keeps the real getJobId
   loadAd: mocks.loadAd,
 }));
-vi.mock("../../lib/job-check/fetch-linked-job", () => ({
-  fetchLinkedJob: mocks.fetchLinkedJob,
+vi.mock("../../lib/fetch-jobs/save-job-from-link", () => ({
+  saveJobFromLink: mocks.saveJobFromLink,
 }));
-vi.mock("../../lib/job-check/read-ad", () => ({ readAd: mocks.readAd }));
+vi.mock("../../lib/read-ad/read-ad", () => ({ readAd: mocks.readAd }));
 
 const url = "https://example.com/bluefox/1";
 const newAd = {
@@ -54,7 +54,7 @@ const newAd = {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.fetchLinkedJob.mockResolvedValue(null);
+  mocks.saveJobFromLink.mockResolvedValue(null);
   mocks.findFeedJob.mockResolvedValue(null);
   mocks.loadAd.mockResolvedValue(null);
 });
@@ -112,7 +112,7 @@ test.each([
 
 test("uses a new job from a listed company's feed, without Claude", async () => {
   const job = { id: 6, title: "Frontend Engineer", company: "Bluefox" };
-  mocks.fetchLinkedJob.mockResolvedValue(job);
+  mocks.saveJobFromLink.mockResolvedValue(job);
 
   expect(await readAdLink(url)).toEqual({ status: "in feed", job });
   expect(mocks.loadAd).not.toHaveBeenCalled();

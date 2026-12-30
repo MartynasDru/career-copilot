@@ -1,4 +1,4 @@
-import { runInBatches } from "./run-in-batches";
+import { runInBatches } from "../shared/run-in-batches";
 import { getUncheckedJobs, saveClaudeVerdict } from "../database/jobs";
 import { askClaudeAboutJob } from "./ask-claude";
 

@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { fetchLinkedJob } from "../fetch-linked-job";
+import { saveJobFromLink } from "../save-job-from-link";
 
 const mocks = vi.hoisted(() => ({
   findFeedJob: vi.fn(),
@@ -46,7 +46,7 @@ test("finds the company behind a link on its own site and saves the job", async 
     boardId === "bluefox" ? { id: "123", ...details } : null,
   );
 
-  expect(await fetchLinkedJob(ownSiteLink)).toBe(savedJob);
+  expect(await saveJobFromLink(ownSiteLink)).toBe(savedJob);
   expect(mocks.saveJob).toHaveBeenCalledExactlyOnceWith({
     company: "Bluefox",
     externalId: "123",
@@ -57,7 +57,7 @@ test("finds the company behind a link on its own site and saves the job", async 
 test("asks only the board named in a job board link", async () => {
   mocks.loadJob.mockResolvedValue({ id: "job-1", ...details });
 
-  await fetchLinkedJob("https://jobs.ashbyhq.com/RedOwl/job-1");
+  await saveJobFromLink("https://jobs.ashbyhq.com/RedOwl/job-1");
 
   expect(mocks.loadJob).toHaveBeenCalledExactlyOnceWith({
     board: "ashby",
@@ -74,6 +74,6 @@ test.each([
   },
   { name: "a link without a job id", link: "https://example.com/jobs" },
 ])("saves nothing for $name", async ({ link }) => {
-  expect(await fetchLinkedJob(link)).toBeNull();
+  expect(await saveJobFromLink(link)).toBeNull();
   expect(mocks.saveJob).not.toHaveBeenCalled();
 });

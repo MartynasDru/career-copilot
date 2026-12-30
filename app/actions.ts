@@ -17,8 +17,8 @@ import {
 import { findFeedJob } from "../lib/database/jobs";
 import { getOwnerId } from "../lib/database/users";
 import { getJobId, loadAd } from "../lib/job-boards/load-ad";
-import { fetchLinkedJob } from "../lib/job-check/fetch-linked-job";
-import { readAd } from "../lib/job-check/read-ad";
+import { saveJobFromLink } from "../lib/fetch-jobs/save-job-from-link";
+import { readAd } from "../lib/read-ad/read-ad";
 
 const Id = z.int().positive();
 
@@ -76,7 +76,7 @@ export async function readAdLink(link: string) {
 
   // The id stays the same even if the link has extras like "?utm_source=…".
   const feedJob =
-    (await findFeedJob(url, getJobId(url))) ?? (await fetchLinkedJob(url));
+    (await findFeedJob(url, getJobId(url))) ?? (await saveJobFromLink(url));
 
   if (feedJob) {
     return { status: "in feed" as const, job: feedJob };

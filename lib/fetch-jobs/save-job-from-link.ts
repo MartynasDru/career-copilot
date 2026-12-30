@@ -6,7 +6,7 @@ import { getJobId, loadJob, parseJobLink } from "../job-boards/load-ad";
  * Saves the job behind a link if it belongs to a company in our table, e.g. one
  * posted after the last check. Returns null for any other link.
  */
-export async function fetchLinkedJob(link: string) {
+export async function saveJobFromLink(link: string) {
   const jobId = getJobId(link);
 
   if (!jobId) {
