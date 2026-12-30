@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { getLastCheckDay } from "@/lib/database/check-state";
 import { getInboxJobs } from "@/lib/database/inbox";
-import { getOwnerId } from "@/lib/database/users";
+import { requireUserId } from "@/lib/auth/current-user";
 import { DailyCheck } from "./daily-check";
 import { InboxCard } from "./inbox-card";
 
@@ -11,7 +11,7 @@ export async function Inbox() {
   // once while building the app and never show newer jobs.
   await connection();
 
-  const userId = await getOwnerId();
+  const userId = await requireUserId();
   const [jobs, lastCheckDay] = await Promise.all([
     getInboxJobs(userId),
     getLastCheckDay(userId),

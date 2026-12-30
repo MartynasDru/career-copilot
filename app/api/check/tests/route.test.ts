@@ -1,10 +1,13 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { POST } from "../route";
 
-const { runDailyCheck } = vi.hoisted(() => ({ runDailyCheck: vi.fn() }));
+const { getUserId, runDailyCheck } = vi.hoisted(() => ({
+  getUserId: vi.fn(),
+  runDailyCheck: vi.fn(),
+}));
 
 vi.mock("@/lib/job-check/run-daily-check", () => ({ runDailyCheck }));
-vi.mock("@/lib/database/users", () => ({ getOwnerId: async () => 1 }));
+vi.mock("@/lib/auth/current-user", () => ({ getUserId }));
 
 function post(body: string) {
   return POST(
@@ -13,6 +16,7 @@ function post(body: string) {
 }
 
 beforeEach(() => {
+  getUserId.mockReset().mockResolvedValue(1);
   runDailyCheck.mockReset();
 });
 
@@ -32,3 +36,12 @@ test.each(["", "{}", '{"today":"2026-13-45"}'])(
     expect(runDailyCheck).not.toHaveBeenCalled();
   },
 );
+
+test("refuses a visitor who isn't logged in", async () => {
+  getUserId.mockResolvedValue(null);
+
+  const response = await post(JSON.stringify({ today: "2026-12-30" }));
+
+  expect(response.status).toBe(401);
+  expect(runDailyCheck).not.toHaveBeenCalled();
+});

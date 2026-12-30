@@ -20,6 +20,11 @@ export const users = pgTable("users", {
     cache: 1,
   }),
   name: text().notNull(),
+  /**
+   * Google's own id for the user's account, which stays the same even if their
+   * email changes. Empty until their first login.
+   */
+  googleId: text("google_id").unique("users_google_id_key"),
   /** Empty until the user fills in the Profile page. */
   cv: text(),
   /** The "What I'm looking for" text. Empty until the user fills in the Profile page. */

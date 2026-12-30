@@ -16,7 +16,7 @@ import {
 } from "../lib/database/grades";
 import { findFeedJob } from "../lib/database/jobs";
 import { saveProfile } from "../lib/database/profile";
-import { getOwnerId } from "../lib/database/users";
+import { requireUserId } from "../lib/auth/current-user";
 import { getJobId, loadAd } from "../lib/job-boards/load-ad";
 import { saveJobFromLink } from "../lib/fetch-jobs/save-job-from-link";
 import { readAd } from "../lib/read-ad/read-ad";
@@ -62,7 +62,7 @@ export async function gradeJob(jobId: number, grade: z.input<typeof Grade>) {
   const id = Id.parse(jobId);
   const checkedGrade = Grade.parse(grade);
 
-  await saveGrade(await getOwnerId(), id, checkedGrade);
+  await saveGrade(await requireUserId(), id, checkedGrade);
   refresh();
 }
 
@@ -70,7 +70,7 @@ export async function gradeJob(jobId: number, grade: z.input<typeof Grade>) {
 export async function deleteJob(jobId: number) {
   const id = Id.parse(jobId);
 
-  await deleteGradedJob(await getOwnerId(), id);
+  await deleteGradedJob(await requireUserId(), id);
   refresh();
 }
 
@@ -79,6 +79,8 @@ export async function deleteJob(jobId: number) {
  * can't load it, the form asks for the text and calls readAdText.
  */
 export async function readAdLink(link: string) {
+  await requireUserId(); // each ad read costs money
+
   const url = Link.parse(link);
 
   // The id stays the same even if the link has extras like "?utm_source=…".
@@ -105,6 +107,8 @@ export async function readAdLink(link: string) {
 
 /** Finds the title, company and skills in an ad the user pasted. */
 export async function readAdText(adText: string) {
+  await requireUserId();
+
   return readAd(RequiredText.parse(adText));
 }
 
@@ -112,7 +116,7 @@ export async function readAdText(adText: string) {
 export async function addAd(ad: z.input<typeof NewAd>) {
   const checkedAd = NewAd.parse(ad);
 
-  await saveUserAddedJob(await getOwnerId(), checkedAd);
+  await saveUserAddedJob(await requireUserId(), checkedAd);
   refresh();
 }
 
@@ -121,7 +125,7 @@ export async function addFeedJob(jobId: number, reason: string) {
   const id = Id.parse(jobId);
   const checkedReason = Reason.parse(reason);
 
-  await gradeFeedJobFromLink(await getOwnerId(), id, checkedReason);
+  await gradeFeedJobFromLink(await requireUserId(), id, checkedReason);
   refresh();
 }
 
@@ -129,7 +133,7 @@ export async function addFeedJob(jobId: number, reason: string) {
 export async function removeUserAddedJob(jobId: number) {
   const id = Id.parse(jobId);
 
-  await deleteUserAddedJob(await getOwnerId(), id);
+  await deleteUserAddedJob(await requireUserId(), id);
   refresh();
 }
 
@@ -137,6 +141,6 @@ export async function removeUserAddedJob(jobId: number) {
 export async function updateProfile(profile: z.input<typeof NewProfile>) {
   const checkedProfile = NewProfile.parse(profile);
 
-  await saveProfile(await getOwnerId(), checkedProfile);
+  await saveProfile(await requireUserId(), checkedProfile);
   refresh();
 }
