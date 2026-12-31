@@ -17,8 +17,8 @@ export default function ProfilePage() {
           <LogOutButton />
         </div>
       </PageHeader>
-      <div className="mx-auto max-w-3xl px-5 pb-8">
-        <Suspense fallback={<p className="mt-6">Loading your profile…</p>}>
+      <div className="max-w-6xl p-5 md:p-6">
+        <Suspense fallback={<p>Loading your profile…</p>}>
           <Profile />
         </Suspense>
       </div>
