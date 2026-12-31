@@ -24,7 +24,7 @@ Someone who has never seen the project should understand an issue without guessi
 
 Title: `COPILOT-N What is done and where`
 
-- Good: `COPILOT-10 Add an "+ Add ad" button to the Jobs page`
+- Good: `COPILOT-10 Add an "+ Add ad" button to the Graded page`
 - Too vague: `COPILOT-10 Add a job`
 
 Description:
@@ -37,7 +37,7 @@ Description:
 Example:
 
 ```md
-**Where:** Jobs page, next to the filters.
+**Where:** Graded page, at the top right.
 
 **What:**
 
@@ -45,7 +45,7 @@ Example:
 - Greenhouse and Ashby links load the ad automatically. For other links, the form asks for the ad text.
 - The job is saved as graded relevant.
 
-**Done when:** an ad I add shows under the Saved filter.
+**Done when:** an ad I add shows under the Relevant filter.
 
 **Tests:** Greenhouse and Ashby links are recognised; other links ask for the text.
 ```

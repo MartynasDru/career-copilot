@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { getUserId, requireUserId } from "../current-user";
+import { getAccount, getUserId, requireUserId } from "../current-user";
 
 const { findUserId, getServerSession } = vi.hoisted(() => ({
   findUserId: vi.fn(),
@@ -33,4 +33,18 @@ test("refuses a login cookie whose Google account has no user", async () => {
   getServerSession.mockResolvedValue({ googleId: "stranger" });
 
   await expect(requireUserId()).rejects.toThrow("NEXT_REDIRECT");
+});
+
+test.each([
+  { name: "Alex Morgan", shownName: "Alex Morgan" },
+  { name: null, shownName: "alex@example.com" },
+])("an account named $name is shown as $shownName", async (account) => {
+  const email = "alex@example.com";
+  getServerSession.mockResolvedValue({ user: { name: account.name, email } });
+
+  expect(await getAccount()).toEqual({ name: account.shownName, email });
+});
+
+test("a visitor who isn't logged in has no account", async () => {
+  expect(await getAccount()).toBeNull();
 });

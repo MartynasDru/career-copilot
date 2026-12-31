@@ -13,7 +13,7 @@ export async function Login({ searchParams }: LoginProps) {
   const message = getLoginError(error);
 
   return (
-    <div className="mt-6 space-y-6">
+    <div className="space-y-3">
       {message && <ErrorMessage>{message}</ErrorMessage>}
       <SignInButton
         returnTo={typeof callbackUrl === "string" ? callbackUrl : "/"}
