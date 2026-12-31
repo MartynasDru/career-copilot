@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon, type IconName } from "../shared/icon";
+import type { ReactNode } from "react";
 
 type MenuLinkProps = {
   href: string;
-  icon: IconName;
+  icon: ReactNode;
   label: string;
 };
 
@@ -22,7 +22,7 @@ export function MenuLink({ href, icon, label }: MenuLinkProps) {
           isOpen ? "text-foreground md:bg-control" : "text-muted"
         }`}
       >
-        <Icon name={icon} />
+        {icon}
         {label}
       </Link>
     </li>

@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { InboxJob } from "@/lib/database/inbox";
 import { InboxView } from "../inbox-view";
+import { makeJob } from "./make-job";
 
 const { useSearchParams } = vi.hoisted(() => ({ useSearchParams: vi.fn() }));
 
@@ -15,20 +16,6 @@ const jobs = [makeJob(3, "Web Engineer"), makeJob(2, "Product Engineer")];
 
 beforeEach(() => setAddress(""));
 afterEach(cleanup);
-
-function makeJob(id: number, title: string): InboxJob {
-  return {
-    id,
-    title,
-    company: "Bluefox",
-    location: "Vilnius",
-    url: `https://example.com/${id}`,
-    salary: null,
-    skills: [],
-    matchingSkills: [],
-    neutralSummary: "Builds web pages.",
-  };
-}
 
 function setAddress(search: string) {
   useSearchParams.mockReturnValue(new URLSearchParams(search));

@@ -1,3 +1,4 @@
+import { Briefcase, User } from "lucide-react";
 import { LogOutButton } from "../login/log-out-button";
 import { Logo } from "./logo";
 import { MenuLink } from "./menu-link";
@@ -13,8 +14,16 @@ export function Menu() {
         <Logo />
       </div>
       <ul className="flex md:flex-col md:gap-1">
-        <MenuLink href="/" icon="briefcase" label="Jobs" />
-        <MenuLink href="/profile" icon="person" label="Profile" />
+        <MenuLink
+          href="/"
+          icon={<Briefcase className="size-4" />}
+          label="Jobs"
+        />
+        <MenuLink
+          href="/profile"
+          icon={<User className="size-4" />}
+          label="Profile"
+        />
       </ul>
       {/* On a phone, "Log out" is at the top of the Profile page. */}
       <div className="mt-1 hidden md:block">

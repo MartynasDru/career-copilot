@@ -15,7 +15,7 @@ type InboxViewProps = {
 
 /** The list and the open job: side by side on a computer, one at a time on a phone. */
 export function InboxView({ jobs, children }: InboxViewProps) {
-  const { openJob, isInAddress } = useOpenJob(jobs);
+  const { openJob, isInAddress, openNextJob } = useOpenJob(jobs);
 
   return (
     // As tall as the screen, minus the layout's 0.5rem gap above and below.
@@ -32,6 +32,7 @@ export function InboxView({ jobs, children }: InboxViewProps) {
           key={openJob.id} // a new job starts at the top, with an empty reason
           job={openJob}
           isFullScreenOnPhone={isInAddress}
+          onGraded={openNextJob}
         />
       )}
     </div>
