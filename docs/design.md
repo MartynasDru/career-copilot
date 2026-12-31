@@ -1,6 +1,6 @@
 # Design
 
-Career Copilot is a calm, dark app for reading and grading one job at a time. The background is warm dark grey, with amber for the few things that should stand out. On a computer, the menu, the list of jobs and the open job sit side by side. On a phone, they take turns on the screen.
+Career Copilot is a calm, dark app for reading and grading one job at a time. The background is warm dark grey, with amber for the few things that should stand out. On a computer, the menu, the list of jobs and the selected job sit side by side. On a phone, they take turns on the screen.
 
 The pictures below show the approved design with made-up jobs. Where a picture and a rule disagree, follow the rule: the company letters, the larger job title and the amber inbox count were decided after the pictures were made.
 
@@ -23,13 +23,13 @@ Text must be easy to read against its background (WCAG AA, a standard for text c
 ## Text
 
 - The font is Hanken Grotesk everywhere.
-- Text uses Tailwind's own sizes. The title of the open job is the only special size: it is the largest text on the page, larger than in the pictures, and a little smaller on a phone.
+- Text uses Tailwind's own sizes. The title of the selected job is the only special size: it is the largest text on the page, larger than in the pictures, and a little smaller on a phone.
 - Long text is about 65 characters wide at most.
 
 ## Grade buttons
 
 - "Relevant, keep it" and "Not relevant" look equally strong, so the design doesn't push you towards one. That is why neither is amber or green.
-- They are always visible at the bottom of the open job, however long the ad is.
+- They are always visible at the bottom of the selected job, however long the ad is.
 - On a computer, R means relevant and N means not relevant, with a small hint on each button. The keys do nothing while you type.
 - The reason is optional. Its field is under the job text on a computer, and above the grade buttons on a phone, as one line that grows as you type.
 - After you grade a job, the next one opens.
@@ -45,15 +45,15 @@ Text must be easy to read against its background (WCAG AA, a standard for text c
 
 ### Inbox
 
-![Inbox on a computer: the menu, the list of jobs and the open job side by side](design/inbox-computer.png)
+![Inbox on a computer: the menu, the list of jobs and the selected job side by side](design/inbox-computer.png)
 
 ![Inbox on a phone: the list of jobs, with the menu at the bottom](design/inbox-phone.png)
 
-![An open job on a phone: the reason field and the grade buttons stay at the bottom](design/inbox-phone-open-job.png)
+![The selected job on a phone: the reason field and the grade buttons stay at the bottom](design/inbox-phone-open-job.png)
 
 ### Graded
 
-![Graded on a computer: filters above the list, and the open job with its grade](design/graded-computer.png)
+![Graded on a computer: filters above the list, and the selected job with its grade](design/graded-computer.png)
 
 ![Graded on a phone: filters above the list of graded jobs](design/graded-phone.png)
 
