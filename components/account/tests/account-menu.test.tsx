@@ -57,6 +57,24 @@ test.each([
   expect(signOut).not.toHaveBeenCalled();
 });
 
+test("the demo can replace the logout, so it never ends a real login", async () => {
+  cleanup();
+  const onLogOut = vi.fn();
+  render(
+    <AccountMenu
+      name="Alex Morgan"
+      email="alex@example.com"
+      onLogOut={onLogOut}
+    />,
+  );
+
+  await userEvent.click(getAccountButton());
+  await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+
+  expect(onLogOut).toHaveBeenCalledOnce();
+  expect(signOut).not.toHaveBeenCalled();
+});
+
 test("works with only the keyboard", async () => {
   await userEvent.tab();
   await userEvent.keyboard("{Enter}");

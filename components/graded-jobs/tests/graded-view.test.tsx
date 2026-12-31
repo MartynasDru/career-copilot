@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { GradedJob } from "@/lib/database/grades";
 import type { UserAddedJob } from "@/lib/database/user-added-jobs";
+import { DemoContext } from "../../shared/demo-context";
 import { GradedView } from "../graded-view";
 
 const {
@@ -88,6 +89,10 @@ function openAddress(address: string) {
 
 function renderJobs(jobs = [webJob, mobileJob, salesJob], added = [addedJob]) {
   render(<GradedView jobs={jobs} userAddedJobs={added} />);
+}
+
+function makeDemo() {
+  return { gradeJob: vi.fn(), deleteJob: vi.fn(), saveProfile: vi.fn() };
 }
 
 function getAddress() {
@@ -265,4 +270,43 @@ test("after adding an ad, says which one, closes the form and shows the relevant
   );
   expect(screen.queryByRole("button", { name: "Save ad" })).toBeNull();
   expect(getListLinks()).toHaveLength(3);
+});
+
+test("the demo changes its own jobs, never the saved ones", async () => {
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  const demo = makeDemo();
+  render(
+    <DemoContext value={demo}>
+      <GradedView jobs={[webJob]} userAddedJobs={[]} page="/demo/graded" />
+    </DemoContext>,
+  );
+
+  await click("Change grade");
+  await click("Relevant, keep it");
+  expect(demo.gradeJob).toHaveBeenCalledExactlyOnceWith(1, {
+    relevant: true,
+    reason: "Good team",
+  });
+
+  await click("Delete");
+  expect(demo.deleteJob).toHaveBeenCalledExactlyOnceWith(1);
+
+  expect(gradeJob).not.toHaveBeenCalled();
+  expect(deleteJob).not.toHaveBeenCalled();
+});
+
+test('the demo has its own address, no "Add ad" and no real ad to open', () => {
+  render(
+    <DemoContext value={makeDemo()}>
+      <GradedView jobs={[webJob]} userAddedJobs={[]} page="/demo/graded" />
+    </DemoContext>,
+  );
+
+  expect(getListLinks().map((link) => link.getAttribute("href"))).toEqual([
+    "/demo/graded?job=1",
+  ]);
+  expect(screen.queryByRole("button", { name: "Add ad" })).toBeNull();
+  expect(screen.queryByText(/Relevant so far/)).toBeNull();
+  screen.getByRole("button", { name: "Open ad" }); // throws if missing
+  expect(screen.queryByRole("link", { name: "Open ad" })).toBeNull();
 });

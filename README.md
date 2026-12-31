@@ -2,7 +2,7 @@
 
 An app that finds jobs that fit you: AI reads the job ads, you grade its picks, and your grades shape what it picks next.
 
-**[Try it live](https://career-copilot-nu-dusky.vercel.app)**. Only the owner can log in, but anyone can play the small game on the login page, which shows the idea with made-up jobs.
+**[Try it live](https://career-copilot-nu-dusky.vercel.app)**. Only the owner can log in, but anyone can open [the demo](https://career-copilot-nu-dusky.vercel.app/demo), which works like the real app with made-up jobs.
 
 ![The inbox: a menu, a list of made-up jobs, and the selected job with the buttons "Relevant, keep it" and "Not relevant"](docs/inbox-screenshot.png)
 

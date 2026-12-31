@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { deleteJob, removeUserAddedJob } from "@/app/actions";
 import { Button } from "../shared/button";
+import { DemoContext } from "../shared/demo-context";
 import { ErrorMessage } from "../shared/error-message";
 import { useSaving } from "../shared/hooks/use-saving";
 import { GradeForm } from "./grade-form";
@@ -16,6 +17,7 @@ type SavedGradeProps = {
 export function SavedGrade({ job, onRegraded, onDeleted }: SavedGradeProps) {
   const [isEditing, setIsEditing] = useState(false);
   const { isSaving, hasFailed, save } = useSaving();
+  const demo = useContext(DemoContext);
 
   function confirmDelete() {
     // A user-added job can be added again, a feed job is gone from the inbox.
@@ -23,7 +25,11 @@ export function SavedGrade({ job, onRegraded, onDeleted }: SavedGradeProps) {
     if (!window.confirm(`Delete "${job.title}"?${warning}`)) return;
 
     save(async () => {
-      await (job.isUserAdded ? removeUserAddedJob : deleteJob)(job.databaseId);
+      const deleteFeedJob = demo?.deleteJob ?? deleteJob;
+
+      await (job.isUserAdded ? removeUserAddedJob : deleteFeedJob)(
+        job.databaseId,
+      );
       onDeleted();
     });
   }

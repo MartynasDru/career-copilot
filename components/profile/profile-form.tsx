@@ -1,9 +1,10 @@
 "use client"; // Runs in the browser, because it reacts to typing and clicks.
 
-import { useState, type FormEvent } from "react";
+import { useContext, useState, type FormEvent } from "react";
 import { updateProfile } from "@/app/actions";
 import type { getProfile } from "@/lib/database/profile";
 import { Button } from "../shared/button";
+import { DemoContext } from "../shared/demo-context";
 import { ErrorMessage } from "../shared/error-message";
 import { TextField } from "../shared/text-field";
 import { useSaving } from "../shared/hooks/use-saving";
@@ -25,6 +26,7 @@ export function ProfileForm({ profile, companies }: ProfileFormProps) {
   });
   const [message, setMessage] = useState<"saved" | "no companies" | null>(null);
   const { isSaving, hasFailed, save } = useSaving();
+  const demo = useContext(DemoContext);
 
   function toggleCompany(id: number) {
     setSelectedIds(
@@ -44,7 +46,11 @@ export function ProfileForm({ profile, companies }: ProfileFormProps) {
 
     setMessage(null);
     save(async () => {
-      await updateProfile({ cv, preferences, selectedCompanyIds: selectedIds });
+      await (demo?.saveProfile ?? updateProfile)({
+        cv,
+        preferences,
+        selectedCompanyIds: selectedIds,
+      });
       setMessage("saved");
     });
   }

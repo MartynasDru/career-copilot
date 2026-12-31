@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { requireUserId } from "@/lib/auth/current-user";
 import { getGradedJobs } from "@/lib/database/grades";
 import { getUserAddedJobs } from "@/lib/database/user-added-jobs";
+import { MenuCount } from "../menu/menu-count";
 
 /** The number of jobs on the Graded page, shown in the menu. */
 export async function GradedCount() {
@@ -12,14 +13,8 @@ export async function GradedCount() {
     getGradedJobs(userId),
     getUserAddedJobs(userId),
   ]);
-  const count = jobs.length + userAddedJobs.length;
-
-  if (count === 0) return null;
 
   return (
-    <span className="text-muted">
-      {count}
-      <span className="sr-only"> graded</span>
-    </span>
+    <MenuCount count={jobs.length + userAddedJobs.length} label="graded" />
   );
 }

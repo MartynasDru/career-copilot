@@ -8,12 +8,21 @@ type MenuProps = {
   inboxCount: ReactNode;
   /** The number of graded jobs. The layout loads it too. */
   gradedCount: ReactNode;
-  /** The button of the logged-in account. The layout loads it too. */
-  account: ReactNode;
+  /** Shown at the bottom on a computer, e.g. the account button. */
+  footer: ReactNode;
+  /** The addresses of the pages. The demo has its own. */
+  pages?: { inbox: string; graded: string; profile: string };
 };
 
+const realPages = { inbox: "/", graded: "/graded", profile: "/profile" };
+
 /** A bar at the bottom on a phone, and a column on the left on a computer. */
-export function Menu({ inboxCount, gradedCount, account }: MenuProps) {
+export function Menu({
+  inboxCount,
+  gradedCount,
+  footer,
+  pages = realPages,
+}: MenuProps) {
   return (
     <nav
       aria-label="Main"
@@ -24,26 +33,26 @@ export function Menu({ inboxCount, gradedCount, account }: MenuProps) {
       </div>
       <ul className="flex md:flex-col md:gap-1">
         <MenuLink
-          href="/"
+          href={pages.inbox}
           icon={<Inbox className="size-4" />}
           label="Inbox"
           count={inboxCount}
         />
         <MenuLink
-          href="/graded"
+          href={pages.graded}
           icon={<SquareCheck className="size-4" />}
           label="Graded"
           count={gradedCount}
         />
         <MenuLink
-          href="/profile"
+          href={pages.profile}
           icon={<User className="size-4" />}
           label="Profile"
         />
       </ul>
       {/* On a phone, the account button is at the top of the Profile page. */}
       <div className="mt-auto hidden border-t border-line pt-3 md:block">
-        {account}
+        {footer}
       </div>
     </nav>
   );

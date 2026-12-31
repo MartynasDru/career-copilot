@@ -16,10 +16,30 @@ test.each([
   { address: "/profile", openPage: "Profile" },
 ])('marks "$openPage" as the open page', ({ address, openPage }) => {
   usePathname.mockReturnValue(address);
-  render(<Menu inboxCount={null} gradedCount={null} account={null} />);
+  render(<Menu inboxCount={null} gradedCount={null} footer={null} />);
 
   // Screen readers use "current" to say which page is open.
   const openLinks = screen.getAllByRole("link", { current: "page" });
 
   expect(openLinks.map((link) => link.textContent)).toEqual([openPage]);
+});
+
+test("the demo's menu has its own addresses", () => {
+  usePathname.mockReturnValue("/demo");
+  render(
+    <Menu
+      inboxCount={null}
+      gradedCount={null}
+      footer={null}
+      pages={{
+        inbox: "/demo",
+        graded: "/demo/graded",
+        profile: "/demo/profile",
+      }}
+    />,
+  );
+
+  expect(
+    screen.getAllByRole("link").map((link) => link.getAttribute("href")),
+  ).toEqual(["/demo", "/demo/graded", "/demo/profile"]);
 });
