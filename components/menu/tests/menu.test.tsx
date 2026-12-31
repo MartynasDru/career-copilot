@@ -11,11 +11,12 @@ vi.mock("next/navigation", () => ({ usePathname }));
 afterEach(cleanup);
 
 test.each([
-  { address: "/", openPage: "Jobs" },
+  { address: "/", openPage: "Inbox" },
+  { address: "/graded", openPage: "Graded" },
   { address: "/profile", openPage: "Profile" },
 ])('marks "$openPage" as the open page', ({ address, openPage }) => {
   usePathname.mockReturnValue(address);
-  render(<Menu inboxCount={null} />);
+  render(<Menu inboxCount={null} gradedCount={null} />);
 
   // Screen readers use "current" to say which page is open.
   const openLinks = screen.getAllByRole("link", { current: "page" });

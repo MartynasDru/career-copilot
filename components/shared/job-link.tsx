@@ -1,16 +1,13 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
-import { getJobAddress } from "./utils";
 
 type JobLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
-  /** The job to open. Without one, the link goes back to the list. */
-  jobId: number | null;
+  /** Must be an address on the same page, e.g. /?job=12 to open a job, or / for the list. */
+  href: string;
 };
 
-/** Opens a job by putting it in the address, e.g. /?job=12. */
-export function JobLink({ jobId, ...props }: JobLinkProps) {
-  const href = getJobAddress(jobId);
-
+/** Opens a job, or goes back to the list, by changing only the address. */
+export function JobLink({ href, ...props }: JobLinkProps) {
   return (
     <Link
       href={href}

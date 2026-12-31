@@ -6,7 +6,7 @@ export type GradeOptions = {
   jobId: number;
   /** The reason saved earlier, when changing a grade. */
   savedReason?: string | null;
-  onSaved?: () => void;
+  onSaved?: (relevant: boolean) => void;
 };
 
 /** Holds the typed reason, and saves it together with the grade. */
@@ -17,7 +17,7 @@ export function useGrade({ jobId, savedReason, onSaved }: GradeOptions) {
   function saveGrade(relevant: boolean) {
     save(async () => {
       await gradeJob(jobId, { relevant, reason });
-      onSaved?.();
+      onSaved?.(relevant);
     });
   }
 

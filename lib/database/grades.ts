@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
-import { grades, jobs } from "../../drizzle/schema";
+import { claudeVerdicts, grades, jobs } from "../../drizzle/schema";
+import { cache } from "react";
 import { db } from "./db";
 
 type Grade = {
@@ -64,15 +65,25 @@ export async function deleteGradedJob(userId: number, jobId: number) {
     );
 }
 
-/** Returns the jobs this user graded and didn't delete, last graded first. */
-export async function getGradedJobs(userId: number) {
-  return db
+/**
+ * Returns the jobs this user graded and didn't delete, last graded first. The
+ * Claude verdict, its reason and the failed criteria are left out, as in the inbox.
+ *
+ * The menu and the Graded page both need these jobs. "cache" makes them share
+ * one database read per visit.
+ */
+export const getGradedJobs = cache(async (userId: number) => {
+  const rows = await db
     .select({
       id: jobs.id,
       company: jobs.company,
       title: jobs.title,
       location: jobs.location,
       url: jobs.url,
+      salary: jobs.salary,
+      skills: claudeVerdicts.skills,
+      matchingSkills: claudeVerdicts.matchingSkills,
+      neutralSummary: claudeVerdicts.neutralSummary,
       takenDownAt: jobs.takenDownAt,
       relevant: grades.relevant,
       reason: grades.reason,
@@ -80,6 +91,21 @@ export async function getGradedJobs(userId: number) {
     })
     .from(grades)
     .innerJoin(jobs, eq(jobs.id, grades.jobId))
+    // A left join keeps graded jobs that Claude hasn't checked yet.
+    .leftJoin(
+      claudeVerdicts,
+      and(
+        eq(claudeVerdicts.jobId, grades.jobId),
+        eq(claudeVerdicts.userId, grades.userId),
+      ),
+    )
     .where(and(eq(grades.userId, userId), isNull(grades.deletedAt)))
     .orderBy(desc(grades.gradedAt), desc(grades.id));
-}
+
+  // Skills are saved by the job check, so an unchecked job has none.
+  return rows.map((job) => ({
+    ...job,
+    skills: job.skills ?? [],
+    matchingSkills: job.matchingSkills ?? [],
+  }));
+});

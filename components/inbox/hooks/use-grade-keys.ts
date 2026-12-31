@@ -12,8 +12,8 @@ export function useGradeKeys(
     // Ctrl+R reloads the page, and a key held down would grade many jobs.
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     if (isTypingField(event.target)) return;
-    // The user can't see which job they would grade, e.g. after scrolling down
-    // to the graded jobs, or when a phone shows the list.
+    // The user can't see which job they would grade, e.g. when a phone shows
+    // the list.
     if (!isOnScreen(buttons.current)) return;
 
     onGrade(key === "r");

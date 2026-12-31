@@ -1,6 +1,6 @@
-/** The address that opens a job. Without a job, it is the address of the list. */
-export function getJobAddress(jobId: number | null) {
-  return jobId === null ? "/" : `/?job=${jobId}`;
+/** The address that opens a job on a page, e.g. /graded?job=12. Without a job, it is the page's list. */
+export function getJobAddress(page: string, jobId: number | string | null) {
+  return jobId === null ? page : `${page}?job=${jobId}`;
 }
 
 const companyColors = [

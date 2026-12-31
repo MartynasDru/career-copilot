@@ -1,22 +1,33 @@
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import type { InboxJob } from "@/lib/database/inbox";
-import { OpenAdLink } from "../shared/open-ad-link";
-import { GradeBar } from "./grade-bar";
 import { JobLink } from "./job-link";
+import { OpenAdLink } from "./open-ad-link";
 import { SkillPill } from "./skill-pill";
 
 type JobDetailsProps = {
-  job: InboxJob;
+  job: {
+    title: string;
+    company: string;
+    location: string | null;
+    url: string;
+    salary: string | null;
+    skills: string[];
+    matchingSkills: string[];
+    neutralSummary: string | null;
+  };
+  /** The page a phone goes back to, e.g. "Inbox" at "/". */
+  backTo: { label: string; href: string };
   /** On a phone, shows the job over the whole screen. Otherwise only a computer shows it. */
   isFullScreenOnPhone: boolean;
-  onGraded: () => void;
+  /** Shown below the job, e.g. the grade buttons. */
+  children: ReactNode;
 };
 
 export function JobDetails({
   job,
+  backTo,
   isFullScreenOnPhone,
-  onGraded,
+  children,
 }: JobDetailsProps) {
   return (
     <article
@@ -31,11 +42,11 @@ export function JobDetails({
       <div className="p-5 md:px-9 md:pt-9 md:pb-6">
         <div className="-mt-3 mb-2 md:hidden">
           <JobLink
-            jobId={null}
+            href={backTo.href}
             className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-foreground"
           >
             <ChevronLeft className="size-4" />
-            Inbox
+            {backTo.label}
           </JobLink>
         </div>
         <h2 className="text-job-title-phone font-semibold md:text-job-title">
@@ -46,7 +57,7 @@ export function JobDetails({
         </div>
         <dl className="mt-6 space-y-3 text-sm">
           <Detail name="Company">{job.company}</Detail>
-          <Detail name="Location">{job.location}</Detail>
+          {job.location && <Detail name="Location">{job.location}</Detail>}
           {job.salary && <Detail name="Salary">{job.salary}</Detail>}
           {job.skills.length > 0 && (
             <Detail name="Skills">
@@ -63,9 +74,11 @@ export function JobDetails({
             </Detail>
           )}
         </dl>
-        <p className="mt-6 max-w-prose">{job.neutralSummary}</p>
+        {job.neutralSummary && (
+          <p className="mt-6 max-w-prose">{job.neutralSummary}</p>
+        )}
       </div>
-      <GradeBar jobId={job.id} onGraded={onGraded} />
+      {children}
     </article>
   );
 }
