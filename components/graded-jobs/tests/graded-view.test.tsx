@@ -91,6 +91,10 @@ function renderJobs(jobs = [webJob, mobileJob, salesJob], added = [addedJob]) {
   render(<GradedView jobs={jobs} userAddedJobs={added} />);
 }
 
+function makeDemo() {
+  return { gradeJob: vi.fn(), deleteJob: vi.fn(), saveProfile: vi.fn() };
+}
+
 function getAddress() {
   return window.location.pathname + window.location.search;
 }
@@ -270,7 +274,7 @@ test("after adding an ad, says which one, closes the form and shows the relevant
 
 test("the demo changes its own jobs, never the saved ones", async () => {
   vi.spyOn(window, "confirm").mockReturnValue(true);
-  const demo = { gradeJob: vi.fn(), deleteJob: vi.fn() };
+  const demo = makeDemo();
   render(
     <DemoContext value={demo}>
       <GradedView jobs={[webJob]} userAddedJobs={[]} page="/demo/graded" />
@@ -293,7 +297,7 @@ test("the demo changes its own jobs, never the saved ones", async () => {
 
 test('the demo has its own address, no "Add ad" and no real ad to open', () => {
   render(
-    <DemoContext value={{ gradeJob: vi.fn(), deleteJob: vi.fn() }}>
+    <DemoContext value={makeDemo()}>
       <GradedView jobs={[webJob]} userAddedJobs={[]} page="/demo/graded" />
     </DemoContext>,
   );

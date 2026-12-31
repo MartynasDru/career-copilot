@@ -10,8 +10,8 @@ type MenuProps = {
   gradedCount: ReactNode;
   /** Shown at the bottom on a computer, e.g. the account button. */
   footer: ReactNode;
-  /** The addresses of the pages. The demo has its own, and no Profile page. */
-  pages?: { inbox: string; graded: string; profile?: string };
+  /** The addresses of the pages. The demo has its own. */
+  pages?: { inbox: string; graded: string; profile: string };
 };
 
 const realPages = { inbox: "/", graded: "/graded", profile: "/profile" };
@@ -44,13 +44,11 @@ export function Menu({
           label="Graded"
           count={gradedCount}
         />
-        {pages.profile && (
-          <MenuLink
-            href={pages.profile}
-            icon={<User className="size-4" />}
-            label="Profile"
-          />
-        )}
+        <MenuLink
+          href={pages.profile}
+          icon={<User className="size-4" />}
+          label="Profile"
+        />
       </ul>
       {/* On a phone, the account button is at the top of the Profile page. */}
       <div className="mt-auto hidden border-t border-line pt-3 md:block">

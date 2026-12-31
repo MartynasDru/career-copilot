@@ -8,7 +8,7 @@ import { LOGIN_PAGE } from "./lib/auth/login-page";
 export default withAuth({ pages: { signIn: LOGIN_PAGE } });
 
 export const config = {
-  // Everything except the API, which checks the login itself, Next.js files, and
-  // the tab icon, which the login page needs too.
-  matcher: ["/((?!api/|_next/static|_next/image|icon.svg).*)"],
+  // Everything except the API, which checks the login itself, the demo,
+  // Next.js files, and the tab icon, which the login page needs too.
+  matcher: ["/((?!api/|demo(?:/|$)|_next/static|_next/image|icon.svg).*)"],
 };

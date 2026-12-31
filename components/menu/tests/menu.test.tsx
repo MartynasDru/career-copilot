@@ -24,18 +24,22 @@ test.each([
   expect(openLinks.map((link) => link.textContent)).toEqual([openPage]);
 });
 
-test("the demo's menu has its own addresses and no Profile page", () => {
+test("the demo's menu has its own addresses", () => {
   usePathname.mockReturnValue("/demo");
   render(
     <Menu
       inboxCount={null}
       gradedCount={null}
       footer={null}
-      pages={{ inbox: "/demo", graded: "/demo/graded" }}
+      pages={{
+        inbox: "/demo",
+        graded: "/demo/graded",
+        profile: "/demo/profile",
+      }}
     />,
   );
 
   expect(
     screen.getAllByRole("link").map((link) => link.getAttribute("href")),
-  ).toEqual(["/demo", "/demo/graded"]);
+  ).toEqual(["/demo", "/demo/graded", "/demo/profile"]);
 });

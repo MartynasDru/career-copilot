@@ -9,10 +9,16 @@ import { usePopup } from "./hooks/use-popup";
 type AccountMenuProps = {
   name: string;
   email: string;
+  /** Replaces the real logout, e.g. in the demo, where nobody is logged in. */
+  onLogOut?: () => void;
 };
 
 /** Shows who is logged in. A click opens the email and "Log out". */
-export function AccountMenu({ name, email }: AccountMenuProps) {
+export function AccountMenu({
+  name,
+  email,
+  onLogOut = () => signOut({ callbackUrl: LOGIN_PAGE }),
+}: AccountMenuProps) {
   const { isOpen, toggle, container, button } = usePopup();
   const popupId = useId();
 
@@ -47,7 +53,7 @@ export function AccountMenu({ name, email }: AccountMenuProps) {
         </p>
         <button
           type="button"
-          onClick={() => signOut({ callbackUrl: LOGIN_PAGE })}
+          onClick={onLogOut}
           className="mt-1 flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-md px-3 hover:bg-control"
         >
           <LogOut className="size-4" />
