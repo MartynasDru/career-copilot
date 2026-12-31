@@ -3,7 +3,7 @@ import { deleteJob } from "@/app/actions";
 import type { GradedJob } from "@/lib/database/grades";
 import { Button } from "../shared/button";
 import { ErrorMessage } from "../shared/error-message";
-import { GradeForm } from "../shared/grade-form";
+import { GradeForm } from "./grade-form";
 import { OpenAdLink } from "../shared/open-ad-link";
 import { useSaving } from "../shared/hooks/use-saving";
 

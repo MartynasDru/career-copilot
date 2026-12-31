@@ -1,9 +1,9 @@
 "use client"; // Runs in the browser, because it reacts to clicks and typing.
 
-import { Button } from "./button";
-import { ErrorMessage } from "./error-message";
-import { TextField } from "./text-field";
-import { useGrade, type GradeOptions } from "./hooks/use-grade";
+import { Button } from "../shared/button";
+import { ErrorMessage } from "../shared/error-message";
+import { TextField } from "../shared/text-field";
+import { useGrade, type GradeOptions } from "../shared/hooks/use-grade";
 
 export function GradeForm({ jobId, savedReason, onSaved }: GradeOptions) {
   const { reason, setReason, isSaving, hasFailed, saveGrade } = useGrade({

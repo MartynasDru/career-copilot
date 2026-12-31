@@ -54,6 +54,8 @@ Example:
 
 Small helper functions go in one `utils.ts` inside the feature's folder, and hooks go in its `hooks` folder. Don't create a separate file for each helper.
 
+A file goes in `components/shared` only when at least two features use it. Until then, it stays in the folder of the feature that uses it.
+
 ## Page text
 
 Text on the page is for someone who doesn't know how the app works inside: say what happened or what to do next, never how jobs are stored or tracked.
