@@ -68,7 +68,7 @@ export function DailyCheck({ lastCheckDay, children }: DailyCheckProps) {
 
   if (state === "checking") {
     return (
-      <p role="status" className="mt-6">
+      <p role="status" className="px-5 pt-5">
         Looking for new jobs…
       </p>
     );
@@ -77,7 +77,7 @@ export function DailyCheck({ lastCheckDay, children }: DailyCheckProps) {
   return (
     <>
       {state === "failed" && (
-        <div className="mt-6">
+        <div className="px-5 pt-5">
           <ErrorMessage>
             Couldn&apos;t look for new jobs. Please reload the page to try
             again.
