@@ -1,18 +1,16 @@
 # Career Copilot
 
-Career Copilot finds jobs that fit you. You give it your CV and say what you're looking for. Claude, an AI model, reads job ads from companies you pick and shows you the ones that suit you. You grade each one, and your grades shape what it picks next.
+An app that finds jobs that fit you: AI reads the job ads, you grade its picks, and your grades shape what it picks next.
 
-**[Open the live app](https://career-copilot-nu-dusky.vercel.app)**. Only the owner can log in, but anyone can play the small game on the login page, which shows the idea with made-up jobs.
+**[Try it live](https://career-copilot-nu-dusky.vercel.app)**. Only the owner can log in, but anyone can play the small game on the login page, which shows the idea with made-up jobs.
 
-![The inbox: a menu, a list of jobs, and the selected job with the buttons "Relevant, keep it" and "Not relevant"](docs/design/inbox-computer.png)
-
-_The approved design, with made-up jobs. The live app differs in small details, such as the logo._
+![The inbox: a menu, a list of made-up jobs, and the selected job with the buttons "Relevant, keep it" and "Not relevant"](docs/inbox-screenshot.png)
 
 ## How it works
 
 1. **You fill in your profile:** your CV, what you're looking for, and which companies to follow.
 2. **The app downloads their open jobs** from Greenhouse and Ashby, two services that companies use to publish job ads. This happens on your first visit each day.
-3. **Claude checks each new job** on four things: role, skills, seniority and location. A job must pass all four to be picked.
+3. **Claude, an AI model, checks each new job** on four things: role, skills, seniority and location. A job must pass all four to be picked.
 4. **You grade the jobs in your inbox** as relevant or not relevant, and can say why. You can also add a good job you found yourself.
 5. **Your grades go to Claude with the next check**, so it can follow your taste. For example, if you keep rejecting jobs at banks, it can stop picking them.
 
