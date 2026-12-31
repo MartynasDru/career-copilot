@@ -1,6 +1,6 @@
 # Career Copilot: product brief
 
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 ## Pitch
 
@@ -19,8 +19,8 @@ Built for one user (the repo owner) first. Every database table with personal da
 - "+ Add ad" adds a job you found yourself as a relevant example.
 - Your past grades go into the prompt for later checks.
 - The eval script prints the match score with and without your grades.
-- One consistent design on all pages. How it looks is decided in its issue ([COPILOT-18](https://github.com/MartynasDru/career-copilot/issues/18)).
-- Google login, the owner's account only.
+- One consistent design on all pages, described in [docs/design.md](design.md).
+- Google login, the owner's account only. The login page has a small game that shows visitors what the app does.
 - Live on Vercel.
 
 **Done when:** the app is live behind login, jobs come from 3 companies, 20 jobs from the feeds are graded (at least 5 relevant and 5 not relevant), and the eval prints both scores. The scores don't have to be good, only measured.
@@ -42,6 +42,15 @@ Use these names in code, the database, issues and docs, each with only this mean
 | Save job from link | Download and save the job behind a pasted link, if its company is on the list. It becomes a feed job.          |
 
 ## How it works
+
+### Pages
+
+- **Inbox:** the jobs waiting for a grade.
+- **Graded:** the jobs you graded or added, and the "+ Add ad" button.
+- **Profile:** your CV, "What I'm looking for" and the companies.
+- **Login:** a "Sign in with Google" button, below a game where visitors grade three made-up jobs.
+
+A menu links to Inbox, Graded and Profile. Inbox and Graded show the list and the selected job side by side; on a phone, a job opens full screen. "Log out" is behind the account button: at the bottom of the menu on a computer, and at the top of the Profile page on a phone.
 
 ### What "relevant" means
 
@@ -82,15 +91,15 @@ The built-in list holds each company's name, job board and board ID. Inside the 
 - The user sees only "Looking for new jobs…", with no check buttons.
 - `npm run check` runs the same check from the terminal. It is a developer tool and can be limited, e.g. to 20 jobs per company.
 
-### Inbox and job list
+### Inbox and Graded pages
 
 - **Order:** newest first. Never sort by the Claude verdict, because the position would reveal it.
-- **New job card:** title, company, location, salary if stated, skill pills (the ones you have in green), a short summary, and the buttons "Relevant, keep it", "Not relevant" and "Open ad".
+- **Selected job in the inbox:** title, company, location, salary if stated, skill pills (the ones you have in green), a short summary, and the buttons "Relevant, keep it", "Not relevant" and "Open ad".
 - **Summary:** describes only the job: role, level, location and requirements. Nothing about how well it fits, because that would influence the grade.
 - **Mixed-in rejected jobs:** only close misses, meaning jobs that failed exactly one of the criteria (role, skills, seniority or location), shown without a label. They are about half of the inbox until 20 jobs from the feeds are graded, then about 1 in 5. Jobs already in the inbox stay, and the count never restarts. Without these jobs, nobody would find out about good jobs the AI hides.
 - **After a recheck:** a job already in the inbox stays there, even if the AI now rejects it. A hidden job that the AI now picks enters the inbox.
 - **Empty inbox:** only when there is nothing to grade, it says "No new jobs to grade" and suggests adding companies.
-- **Graded jobs:** small cards below the inbox, with the filters All, Saved and Not a fit. Grades can be changed.
+- **Graded page:** the filters are Relevant (on by default), Not relevant and All. Grades can be changed, except for user-added jobs, which are always relevant.
 - **Ads taken down:** ungraded ones leave the inbox. Graded ones stay, clearly greyed out, and can still be regraded or deleted. "Open ad" opens the original link, which may no longer work.
 - **Unselected companies:** their ungraded jobs leave the inbox and aren't checked, and return if the company is selected again. Graded jobs stay.
 - **Delete** takes an ad off the list for good, even if it is still in the feed. The ad and its grade stay in the database for learning and the eval.
