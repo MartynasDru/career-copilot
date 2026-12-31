@@ -9,18 +9,18 @@ import { SplitView } from "../shared/split-view";
 import { getJobAddress } from "../shared/utils";
 import { GradeBar } from "./grade-bar";
 
-const PAGE = "/";
-
 type InboxViewProps = {
   jobs: InboxJob[];
+  /** The address of the page. The demo has its own. */
+  page?: string;
   /** Messages above the list, e.g. "Looking for new jobs…". */
   children: ReactNode;
 };
 
-export function InboxView({ jobs, children }: InboxViewProps) {
+export function InboxView({ jobs, page = "/", children }: InboxViewProps) {
   const { selectedJob, isDefaultJob, selectNextJob } = useSelectedJob(
     jobs,
-    PAGE,
+    page,
   );
 
   return (
@@ -41,9 +41,9 @@ export function InboxView({ jobs, children }: InboxViewProps) {
             <JobList
               jobs={jobs.map((job) => ({
                 ...job,
-                href: getJobAddress(PAGE, job.id),
+                href: getJobAddress(page, job.id),
               }))}
-              selectedHref={getJobAddress(PAGE, selectedJob.id)}
+              selectedHref={getJobAddress(page, selectedJob.id)}
             />
           )}
         </>
@@ -53,7 +53,7 @@ export function InboxView({ jobs, children }: InboxViewProps) {
         <JobDetails
           key={selectedJob.id} // a new job starts at the top, with an empty reason
           job={selectedJob}
-          backTo={{ label: "Inbox", href: PAGE }}
+          backTo={{ label: "Inbox", href: page }}
           isFullScreenOnPhone={!isDefaultJob}
         >
           <GradeBar jobId={selectedJob.id} onGraded={selectNextJob} />

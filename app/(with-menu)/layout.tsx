@@ -23,7 +23,7 @@ export default function LayoutWithMenu({ children }: { children: ReactNode }) {
             <GradedCount />
           </Suspense>
         }
-        account={
+        footer={
           <Suspense>
             <Account />
           </Suspense>

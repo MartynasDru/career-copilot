@@ -1,10 +1,11 @@
 "use client"; // Runs in the browser, because the filters react to clicks.
 
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { GradedJob } from "@/lib/database/grades";
 import type { UserAddedJob } from "@/lib/database/user-added-jobs";
 import { Button } from "../shared/button";
+import { DemoContext } from "../shared/demo-context";
 import { useSelectedJob } from "../shared/hooks/use-selected-job";
 import { JobDetails } from "../shared/job-details";
 import { JobList } from "../shared/job-list";
@@ -14,7 +15,6 @@ import { AddAdForm } from "./add-ad-form";
 import { SavedGrade } from "./saved-grade";
 import { combineJobs, type ShownJob } from "./utils";
 
-const PAGE = "/graded";
 const JOBS_PER_STEP = 20;
 // Enough examples for Claude to start seeing what the user likes.
 const SUGGESTED_JOBS = 3;
@@ -29,9 +29,17 @@ function isInFilter(relevant: boolean, filter: Filter) {
 type GradedViewProps = {
   jobs: GradedJob[];
   userAddedJobs: UserAddedJob[];
+  /** The address of the page. The demo has its own. */
+  page?: string;
 };
 
-export function GradedView({ jobs, userAddedJobs }: GradedViewProps) {
+export function GradedView({
+  jobs,
+  userAddedJobs,
+  page = "/graded",
+}: GradedViewProps) {
+  // Reading an ad costs money, so the demo has no "Add ad" button.
+  const canAddAds = useContext(DemoContext) === null;
   const [filter, setFilter] = useState<Filter>("Relevant");
   const [listLength, setListLength] = useState(JOBS_PER_STEP);
   const [isAdding, setIsAdding] = useState(false);
@@ -44,7 +52,7 @@ export function GradedView({ jobs, userAddedJobs }: GradedViewProps) {
   );
   const { selectedJob, isDefaultJob, selectNextJob } = useSelectedJob(
     filteredJobs,
-    PAGE,
+    page,
   );
 
   // The list always reaches the selected job, e.g. when the 21st opens after
@@ -74,20 +82,22 @@ export function GradedView({ jobs, userAddedJobs }: GradedViewProps) {
     <SplitView
       title="Graded"
       headerExtra={
-        <Button onClick={toggleForm} className="flex items-center gap-2">
-          {isAdding ? (
-            "Cancel"
-          ) : (
-            <>
-              <Plus className="size-4" />
-              Add ad
-            </>
-          )}
-        </Button>
+        canAddAds && (
+          <Button onClick={toggleForm} className="flex items-center gap-2">
+            {isAdding ? (
+              "Cancel"
+            ) : (
+              <>
+                <Plus className="size-4" />
+                Add ad
+              </>
+            )}
+          </Button>
+        )
       }
       list={
         <>
-          {relevantCount < SUGGESTED_JOBS && (
+          {canAddAds && relevantCount < SUGGESTED_JOBS && (
             <p className="px-5 pt-5 text-sm">
               Tip: add {SUGGESTED_JOBS} job ads you like, as examples of what
               fits you. Relevant so far: {relevantCount}.
@@ -119,14 +129,14 @@ export function GradedView({ jobs, userAddedJobs }: GradedViewProps) {
           {selectedJob ? (
             <JobList
               jobs={listedJobs.map((job) => ({
-                href: getJobAddress(PAGE, job.id),
+                href: getJobAddress(page, job.id),
                 title: job.title,
                 company: job.company,
                 location: job.location ?? "Added by you",
                 isMuted: job.isTakenDown,
                 status: <Status job={job} />,
               }))}
-              selectedHref={getJobAddress(PAGE, selectedJob.id)}
+              selectedHref={getJobAddress(page, selectedJob.id)}
             />
           ) : (
             <p className="px-5 pt-5">No jobs here yet.</p>
@@ -147,7 +157,7 @@ export function GradedView({ jobs, userAddedJobs }: GradedViewProps) {
         <JobDetails
           key={selectedJob.id} // a new job starts at the top, with its form closed
           job={selectedJob}
-          backTo={{ label: "Graded", href: PAGE }}
+          backTo={{ label: "Graded", href: page }}
           isFullScreenOnPhone={!isDefaultJob}
         >
           <SavedGrade
