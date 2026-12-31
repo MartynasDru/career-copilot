@@ -51,11 +51,13 @@ Text must be easy to read against its background (WCAG AA, a standard for text c
 The login page is playable, so visitors see what the app does before they log in.
 
 - The visitor grades three silly made-up jobs. The page then says what the ones they kept have in common, e.g. "Got it. You like working with animals.", and finds three more like them.
-- The Google button is always visible below the game and works at any moment. Nobody has to play.
+- When the matching jobs have landed, the text changes to "Now imagine this with jobs that actually exist." and says what the app does. If none were kept, the first text stays for about 2 seconds.
+- The card keeps the same height in every step.
+- The Google button is always visible below the game and works at any moment. Nobody has to play. The "G" on it is the only place with colours that aren't ours, because Google's logo must keep its own.
 - Tiny job ads drift slowly behind the card and move aside for the mouse. They are faint, and fade near the card, so the card stays easy to read.
 - Kept jobs glide into a stack with job titles, and rejected ones slide away. Then ads from the background turn amber and join the stack. Only the game adds to it.
 - The stack is beside the card on a computer and below it on a phone. Everything fits on a small phone (375 x 667) without scrolling.
-- With "reduce motion" on (a device setting that switches off animations), the background is a still picture and the game works without movement.
+- With "reduce motion" on (a device setting that switches off animations), the background is a still picture and the game works without movement. The first text still stays for about 2 seconds, so there is time to read it.
 - The jobs are always made up. Never use real jobs or companies here.
 
 ## On a phone

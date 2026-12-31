@@ -3,13 +3,17 @@ import type { JobAds } from "../job-ads-background";
 import { gameJobs, getEnding } from "../utils";
 
 const MATCH_MS = 900; // from one matching job to the next
+const LANDING_MS = 2300; // the last match needs a moment to reach the stack
+const DOUBLE_CLICK_MS = 500;
+const READING_MS = 2000; // enough to read the reaction when nothing moves
 
 /** Runs the login game: three jobs to grade, then an ending with matching jobs. */
 export function useLoginGame(getJobAds: () => JobAds | null) {
   const [step, setStep] = useState(0);
   const [kept, setKept] = useState<typeof gameJobs>([]);
-  const [hasFoundAll, setHasFoundAll] = useState(false);
+  const [isConcluded, setIsConcluded] = useState(false);
   const timers = useRef<number[]>([]);
+  const finishedAt = useRef(0);
 
   useEffect(() => stopTimers, []);
 
@@ -19,11 +23,7 @@ export function useLoginGame(getJobAds: () => JobAds | null) {
   }
 
   function runLater(action: () => void, ms: number) {
-    // Without movement there is nothing to wait for.
-    const isStill = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    timers.current.push(window.setTimeout(action, isStill ? 0 : ms));
+    timers.current.push(window.setTimeout(action, ms));
   }
 
   function grade(isKept: boolean) {
@@ -34,36 +34,50 @@ export function useLoginGame(getJobAds: () => JobAds | null) {
     setKept(newKept);
     setStep(step + 1);
 
-    if (step + 1 === gameJobs.length) findMatches(newKept);
+    if (step + 1 === gameJobs.length) finish(newKept);
   }
 
-  function findMatches(keptJobs: typeof gameJobs) {
+  function finish(keptJobs: typeof gameJobs) {
+    finishedAt.current = Date.now();
     const { matches } = getEnding(keptJobs);
+    const isStill = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
     matches.forEach((job, index) =>
-      runLater(() => getJobAds()?.addMatch(job), (index + 1) * MATCH_MS),
+      runLater(
+        () => getJobAds()?.addMatch(job),
+        isStill ? 0 : (index + 1) * MATCH_MS,
+      ),
     );
     runLater(
-      () => setHasFoundAll(true),
-      // The last match needs a moment to reach the stack.
-      matches.length === 0 ? 1200 : (matches.length + 1) * MATCH_MS + 2300,
+      () => setIsConcluded(true),
+      isStill || matches.length === 0
+        ? READING_MS
+        : matches.length * MATCH_MS + LANDING_MS,
     );
   }
 
   function playAgain() {
-    stopTimers();
+    // "Play again" appears where the grade buttons were, so a double click on the
+    // last job would restart the game by accident.
+    if (Date.now() - finishedAt.current < DOUBLE_CLICK_MS) return;
+
+    stopTimers(); // otherwise the old ending would show up in the new game
     getJobAds()?.clearJobs();
     setKept([]);
-    setHasFoundAll(false);
+    setIsConcluded(false);
     setStep(0);
   }
+
+  const { reaction, conclusion } = getEnding(kept);
 
   return {
     step,
     /** The job to grade, or undefined when the game has ended. */
     job: gameJobs.at(step),
-    ending: getEnding(kept),
-    hasFoundAll,
+    ending: isConcluded ? conclusion : reaction,
+    isConcluded,
     grade,
     playAgain,
   };

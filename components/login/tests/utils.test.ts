@@ -53,7 +53,7 @@ const games = [
     name: "none kept",
     kept: [],
     taste: null,
-    heading: "None of these? Fair enough.",
+    heading: "Picky? Good. So is the penguin.",
     matches: [],
   },
 ];
@@ -65,6 +65,13 @@ test.each(games)("finds what the jobs have in common: $name", (game) => {
 test.each(games)("the ending fits the kept jobs: $name", (game) => {
   const ending = getEnding(game.kept);
 
-  expect(ending.heading).toBe(game.heading);
+  expect(ending.reaction.heading).toBe(game.heading);
+  expect(ending.conclusion).toEqual({
+    heading: "Now imagine this with jobs that actually exist.",
+    text:
+      game.kept.length > 0
+        ? "That’s Career Copilot. Three clicks and it already gets you."
+        : "That’s Career Copilot. It says no to the bad ones, so you don’t have to.",
+  });
   expect(ending.matches.map((job) => job.title)).toEqual(game.matches);
 });

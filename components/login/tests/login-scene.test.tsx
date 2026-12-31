@@ -62,6 +62,14 @@ function getMatches() {
   return jobAds.addMatch.mock.calls.map(([job]) => job.title);
 }
 
+const conclusion = "Now imagine this with jobs that actually exist.";
+
+function rejectAll() {
+  click("Not relevant");
+  click("Not relevant");
+  click("Not relevant");
+}
+
 function keepOnlyAnimals() {
   click("Not relevant");
   click("Relevant, keep it");
@@ -89,7 +97,7 @@ test("shows the three jobs in order, then an ending that fits the grades", () =>
   ]);
 });
 
-test("the matching jobs come one by one, then the explanation", () => {
+test("the matching jobs come one by one, then the conclusion replaces the text", () => {
   keepOnlyAnimals();
   screen.getByText("Looking for more like that…");
   expect(getMatches()).toEqual([]);
@@ -99,32 +107,40 @@ test("the matching jobs come one by one, then the explanation", () => {
 
   wait(1800);
   expect(getMatches()).toHaveLength(3);
-  expect(screen.queryByText(/That’s Career Copilot/)).toBeNull();
+  expect(getHeading().textContent).toBe(
+    "Got it. You like working with animals.",
+  );
 
-  wait(3200);
-  screen.getByText("It found more ads that fit.");
-  screen.getByText(/That’s Career Copilot/);
+  wait(2300);
+  expect(getHeading().textContent).toBe(conclusion);
+  screen.getByText(/Three clicks and it already gets you/);
+  expect(screen.queryByText("Looking for more like that…")).toBeNull();
 });
 
-test("finds nothing when no job was kept", () => {
-  click("Not relevant");
-  click("Not relevant");
-  click("Not relevant");
-  wait(1200);
+test("when no job was kept, the reaction stays for 2 seconds", () => {
+  rejectAll();
+  wait(1900);
+  expect(getHeading().textContent).toBe("Picky? Good. So is the penguin.");
 
-  expect(getHeading().textContent).toBe("None of these? Fair enough.");
-  screen.getByText(/With real jobs, you can say why/);
-  screen.getByRole("button", { name: "Play again" });
+  wait(100);
+  expect(getHeading().textContent).toBe(conclusion);
+  screen.getByText(/It says no to the bad ones/);
   expect(getMatches()).toEqual([]);
 });
 
-test('"Play again" starts over without the old grades', () => {
+test.each([
+  { moment: "the reaction", ms: 1000 },
+  { moment: "the conclusion", ms: 6000 },
+])('"Play again" during $moment starts clean', ({ ms }) => {
   keepOnlyAnimals();
-  wait(5900);
+  wait(ms);
   click("Play again");
 
-  screen.getByText("Chocolate Taster");
   expect(jobAds.clearJobs).toHaveBeenCalledOnce();
+  jobAds.addMatch.mockClear();
+  wait(10_000); // nothing from the old game may show up
+  expect(getHeading().textContent).toBe("Would you apply?");
+  expect(getMatches()).toEqual([]);
 
   click("Relevant, keep it");
   click("Not relevant");
@@ -134,13 +150,31 @@ test('"Play again" starts over without the old grades', () => {
   );
 });
 
-test("with reduced motion, the ending is there at once", () => {
+test("with reduced motion, the matches are there at once and the reaction stays readable", () => {
   setReducedMotion(true);
   keepOnlyAnimals();
   wait(0);
-
   expect(getMatches()).toHaveLength(3);
-  screen.getByRole("button", { name: "Play again" });
+
+  wait(1900);
+  expect(getHeading().textContent).toBe(
+    "Got it. You like working with animals.",
+  );
+
+  wait(100);
+  expect(getHeading().textContent).toBe(conclusion);
+});
+
+test("screen readers read out both moments", () => {
+  // The same part of the page must hold both, or they stay silent.
+  const liveRegion = getHeading().closest('[aria-live="polite"]');
+
+  rejectAll();
+  expect(liveRegion?.textContent).toContain("Picky?");
+
+  wait(2000);
+  expect(liveRegion?.textContent).toContain(conclusion);
+  expect(document.activeElement).toBe(getHeading()); // the focus isn't lost
 });
 
 test("the Google button works at every step", () => {
@@ -173,4 +207,11 @@ test("keyboard users keep their place", () => {
   click("Not relevant");
   click("Not relevant");
   expect(document.activeElement).toBe(getHeading());
+});
+
+test("a double click on the last job doesn't restart the game", () => {
+  rejectAll();
+  wait(200);
+  click("Play again");
+  expect(getHeading().textContent).toBe("Picky? Good. So is the penguin.");
 });

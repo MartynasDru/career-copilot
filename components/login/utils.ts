@@ -64,25 +64,36 @@ export function findTaste(kept: GameJob[]) {
   };
 }
 
-/** What the game says after the last job, and the matching jobs it finds. */
+/**
+ * What the game says after the last job, and the matching jobs it finds. The
+ * reaction shows while the matching jobs fly in, then the conclusion replaces it.
+ */
 export function getEnding(kept: GameJob[]) {
   const taste = findTaste(kept);
+  const heading = "Now imagine this with jobs that actually exist.";
 
   if (!taste) {
     return {
-      heading: "None of these? Fair enough.",
-      text: "With real jobs, you can say why, and the next picks take it into account.",
+      reaction: { heading: "Picky? Good. So is the penguin.", text: null },
+      conclusion: {
+        heading,
+        text: "That’s Career Copilot. It says no to the bad ones, so you don’t have to.",
+      },
       matches: [],
     };
   }
 
   const { kind, place } = taste;
   const text = "Looking for more like that…";
+  const conclusion = {
+    heading,
+    text: "That’s Career Copilot. Three clicks and it already gets you.",
+  };
 
   if (!kind && !place) {
     return {
-      heading: "You’re open to a lot.",
-      text,
+      reaction: { heading: "You’re open to a lot.", text },
+      conclusion,
       // One of each: food, animals from home, and animals outdoors.
       matches: [jobsToFind[0], jobsToFind[4], jobsToFind[7]],
     };
@@ -99,5 +110,9 @@ export function getEnding(kept: GameJob[]) {
   const matches =
     kind && place ? fitting : [fitting[0], fitting[3], fitting[1]];
 
-  return { heading: `Got it. You like ${liked}.`, text, matches };
+  return {
+    reaction: { heading: `Got it. You like ${liked}.`, text },
+    conclusion,
+    matches,
+  };
 }

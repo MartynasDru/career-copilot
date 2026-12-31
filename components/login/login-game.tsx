@@ -11,7 +11,7 @@ type LoginGameProps = {
 
 /** Shows what the app does: the visitor grades three made-up jobs, and it finds similar ones. */
 export function LoginGame({ getJobAds }: LoginGameProps) {
-  const { step, job, ending, hasFoundAll, grade, playAgain } =
+  const { step, job, ending, isConcluded, grade, playAgain } =
     useLoginGame(getJobAds);
   const heading = useRef<HTMLHeadingElement>(null);
   const keepButton = useRef<HTMLButtonElement>(null);
@@ -27,7 +27,7 @@ export function LoginGame({ getJobAds }: LoginGameProps) {
 
   return (
     <div
-      aria-live="polite" // screen readers read out each change
+      aria-live="polite" // screen readers read out each change, also both endings
       // As tall as the tallest step, so the card doesn't jump.
       className="mt-5 flex min-h-60 flex-col justify-center max-sm:mt-3.5 max-sm:min-h-64"
     >
@@ -63,26 +63,18 @@ export function LoginGame({ getJobAds }: LoginGameProps) {
         </>
       ) : (
         <>
-          <p className="text-sm text-muted">
-            {hasFoundAll && ending.matches.length > 0
-              ? "It found more ads that fit."
-              : ending.text}
-          </p>
-          {hasFoundAll && (
-            <>
-              <p className="mt-3.5 mb-1.5">
-                That’s Career Copilot. It does this with real jobs in your
-                field, and learns from your grades.
-              </p>
-              <button
-                type="button"
-                onClick={playAgain}
-                className="min-h-11 cursor-pointer self-start text-sm font-medium text-accent hover:text-foreground"
-              >
-                Play again
-              </button>
-            </>
+          {ending.text && (
+            <p className={isConcluded ? "" : "text-sm text-muted"}>
+              {ending.text}
+            </p>
           )}
+          <button
+            type="button"
+            onClick={playAgain}
+            className="mt-1.5 min-h-11 cursor-pointer self-start text-sm font-medium text-accent hover:text-foreground"
+          >
+            Play again
+          </button>
         </>
       )}
     </div>
