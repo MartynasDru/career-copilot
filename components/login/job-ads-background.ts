@@ -8,6 +8,9 @@ const MOST_ADS = 160; // keeps huge screens calm and fast
 const PASSING_SHARE = 0.35;
 const STACK_WIDTH = 210; // enough for the longest job title
 const STACK_SIZE = 6; // three kept jobs and three matching ones
+const SHINE_SECONDS = 1;
+const SHINE_REACH = 28; // how far the light spreads to each side, in pixels
+const SHINE_STRENGTH = 0.6;
 const MOUSE_REACH = 120;
 const MOUSE_PUSH = 30;
 
@@ -57,6 +60,7 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
   const styles = getComputedStyle(document.documentElement);
   const grey = styles.getPropertyValue("--color-scrollbar");
   const amber = styles.getPropertyValue("--color-accent");
+  const light = styles.getPropertyValue("--color-foreground").trim();
   const muted = styles.getPropertyValue("--color-muted");
   const font = getComputedStyle(document.body).fontFamily;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -64,6 +68,9 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
   let layout = measure();
   let ads: Ad[] = [];
   let movingJobs: MovingJob[] = [];
+  /** The last ad that shone. It shines while its age is below SHINE_SECONDS. */
+  let shine: { ad: Ad; age: number } | null = null;
+  let secondsToShine = random(2, 4);
   let mouse: Point | null = null;
   let frame = 0;
   let lastTime = 0;
@@ -196,7 +203,7 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
   function drawAd(
     { x, y }: Point,
     widths: number[],
-    color: string,
+    color: string | CanvasGradient,
     opacity: number,
   ) {
     pen.globalAlpha = opacity;
@@ -257,6 +264,31 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
     drawJob(position, job, amber, textPart);
   }
 
+  /** Draws a soft light on top of the ad's lines, moving from left to right. */
+  function drawShine() {
+    if (!shine || shine.age >= SHINE_SECONDS) return;
+
+    const position = getPosition(shine.ad);
+    const reach = AD_WIDTH / 2 + SHINE_REACH;
+    const x = position.x + mix(-reach, reach, shine.age / SHINE_SECONDS);
+    const gradient = pen.createLinearGradient(
+      x - SHINE_REACH,
+      0,
+      x + SHINE_REACH,
+      0,
+    );
+    // "00" makes the colour see-through, so the light has soft edges.
+    gradient.addColorStop(0, `${light}00`);
+    gradient.addColorStop(0.5, light);
+    gradient.addColorStop(1, `${light}00`);
+    drawAd(
+      position,
+      shine.ad.lineWidths,
+      gradient,
+      SHINE_STRENGTH * getOpacity(position),
+    );
+  }
+
   function draw() {
     pen.clearRect(0, 0, layout.width, layout.height);
 
@@ -265,6 +297,7 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
       drawAd(position, ad.lineWidths, grey, 0.75 * getOpacity(position));
     }
 
+    drawShine();
     movingJobs.forEach(drawMovingJob);
   }
 
@@ -292,6 +325,39 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
       const end = ad.isPassing ? layout.width + AD_WIDTH : layout.card.centerX;
       return ad.x > end ? makeNewAd() : ad;
     });
+  }
+
+  /** Lets one ad shine now and then, but not while matching ads fly to the stack. */
+  function moveShine(seconds: number) {
+    const isMatchFlying = movingJobs.some(
+      ({ lineWidths, age, duration }) => lineWidths && age < duration,
+    );
+
+    if (isMatchFlying) {
+      if (shine) shine.age = SHINE_SECONDS; // the light goes out
+      secondsToShine = random(2, 4);
+      return;
+    }
+
+    if (shine) shine.age += seconds;
+    secondsToShine -= seconds;
+    if (secondsToShine > 0) return;
+
+    const choices = ads.filter((ad) => {
+      const position = getPosition(ad);
+      return (
+        ad !== shine?.ad &&
+        position.x > AD_WIDTH / 2 &&
+        position.x < layout.width - AD_WIDTH / 2 &&
+        position.y > 10 &&
+        position.y < layout.height - 10 &&
+        getOpacity(position) === 1
+      );
+    });
+    if (choices.length === 0) return; // tries again on the next frame
+
+    shine = { ad: choices[Math.floor(Math.random() * choices.length)], age: 0 };
+    secondsToShine = random(2, 4);
   }
 
   function moveJobs(seconds: number) {
@@ -366,6 +432,7 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
     lastTime = time;
     moveAds(seconds);
     moveJobs(seconds);
+    moveShine(seconds);
     draw();
     frame = requestAnimationFrame(showFrame);
   }
@@ -375,6 +442,7 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
     cancelAnimationFrame(frame);
 
     if (reducedMotion.matches) {
+      shine = null;
       finishMoving();
     } else if (!document.hidden) {
       lastTime = performance.now();
