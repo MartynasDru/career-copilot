@@ -2,7 +2,11 @@
 
 Career Copilot is a calm, dark app for reading and grading one job at a time. The background is warm dark grey, with amber for the few things that should stand out. On a computer, the menu, the list of jobs and the selected job sit side by side. On a phone, they take turns on the screen.
 
-The pictures below show the approved design with made-up jobs. Where a picture and a rule disagree, follow the rule: the company letters, the larger job title, the amber inbox count and the account button were decided after the pictures were made.
+The pictures below show the approved design with made-up jobs. Where a picture and a rule disagree, follow the rule: the company letters, the larger job title, the amber inbox count, the account button and the penguin logo were decided after the pictures were made.
+
+## Logo
+
+The logo is a penguin with pilot goggles on an amber square, always to the left of the name "Career Copilot"; the browser tab shows only the penguin.
 
 ## Colours
 

@@ -31,9 +31,7 @@ export function LoginScene({ children }: { children: ReactNode }) {
         ref={card}
         className="relative w-full max-w-100 rounded-xl border border-line bg-surface p-7 max-sm:p-5"
       >
-        <div className="text-lg">
-          <Logo />
-        </div>
+        <Logo isLarge />
         <LoginGame getJobAds={() => jobAds.current} />
         <div className="mt-5 border-t border-line pt-5 max-sm:mt-3.5 max-sm:pt-3.5">
           {children}
