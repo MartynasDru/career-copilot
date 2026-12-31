@@ -10,6 +10,7 @@ import {
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { LoginScene } from "../login-scene";
 import { SignInButton } from "../sign-in-button";
+import { TryDemoLink } from "../try-demo-link";
 
 const { jobAds, signIn } = vi.hoisted(() => ({
   jobAds: {
@@ -32,6 +33,7 @@ beforeEach(() => {
   render(
     <LoginScene>
       <SignInButton returnTo="/graded" />
+      <TryDemoLink />
     </LoginScene>,
   );
 });
@@ -177,7 +179,7 @@ test("screen readers read out both moments", () => {
   expect(document.activeElement).toBe(getHeading()); // the focus isn't lost
 });
 
-test("the Google button works at every step", () => {
+test("the Google button and the demo link work at every step", () => {
   const steps = [
     () => {},
     () => click("Not relevant"),
@@ -190,6 +192,9 @@ test("the Google button works at every step", () => {
     goToStep();
     click("Sign in with Google");
     expect(signIn).toHaveBeenCalledTimes(index + 1);
+    expect(
+      screen.getByRole("link", { name: "Try the demo" }).getAttribute("href"),
+    ).toBe("/demo");
   });
   expect(signIn).toHaveBeenLastCalledWith(
     "google",

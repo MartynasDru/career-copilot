@@ -20,7 +20,7 @@ Built for one user (the repo owner) first. Every database table with personal da
 - Your past grades go into the prompt for later checks.
 - The eval script prints the match score with and without your grades.
 - One consistent design on all pages, described in [docs/design.md](design.md).
-- Google login, the owner's account only. The login page has a small game that shows visitors what the app does.
+- Google login, the owner's account only. The login page has a small game that shows visitors what the app does, and a demo they can open without logging in.
 - Live on Vercel.
 
 **Done when:** the app is live behind login, jobs come from 3 companies, 20 jobs from the feeds are graded (at least 5 relevant and 5 not relevant), and the eval prints both scores. The scores don't have to be good, only measured.
@@ -48,7 +48,8 @@ Use these names in code, the database, issues and docs, each with only this mean
 - **Inbox:** the jobs waiting for a grade.
 - **Graded:** the jobs you graded or added, and the "+ Add ad" button.
 - **Profile:** your CV, "What I'm looking for" and the companies.
-- **Login:** a "Sign in with Google" button, below a game where visitors grade three made-up jobs.
+- **Login:** a "Sign in with Google" button, below a game where visitors grade three made-up jobs, and a "Try the demo" link.
+- **Demo:** the Inbox, Graded and Profile pages with a made-up person and made-up jobs, open to anyone. Changes stay in the browser tab and a reload starts over. It never uses the database or Claude, so "Open ad" does nothing and there is no "+ Add ad".
 
 A menu links to Inbox, Graded and Profile. Inbox and Graded show the list and the selected job side by side; on a phone, a job opens full screen. "Log out" is behind the account button: at the bottom of the menu on a computer, and at the top of the Profile page on a phone.
 
@@ -141,7 +142,7 @@ Tasks live in [GitHub issues](https://github.com/MartynasDru/career-copilot/issu
 
 ## Privacy
 
-The repo is public and holds only code. Personal data lives in the database, keys in environment variables, and the site is behind login. The CV, preferences and company list start as files in `data/`, which is git-ignored.
+The repo is public and holds only code. Personal data lives in the database, keys in environment variables, and the site is behind login, except for the demo, which has only made-up data. The CV, preferences and company list start as files in `data/`, which is git-ignored.
 
 Never name target companies in code, tests, docs, commits, issues or PRs. Tests use made-up names like "Bluefox".
 

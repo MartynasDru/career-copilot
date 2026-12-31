@@ -20,8 +20,8 @@ export function LoginScene({ children }: { children: ReactNode }) {
 
   return (
     // On a phone, the card is near the top, so the stack fits below it. The card
-    // and a full stack need about 570px, and a third of the rest goes above them.
-    <main className="relative flex min-h-dvh flex-1 items-center justify-center overflow-hidden p-5 max-sm:items-start max-sm:pt-[max(28px,calc((100svh-570px)/3))]">
+    // and a full stack need about 606px, and a third of the rest goes above them.
+    <main className="relative flex min-h-dvh flex-1 items-center justify-center overflow-hidden p-5 max-sm:items-start max-sm:pt-[max(28px,calc((100svh-606px)/3))]">
       <canvas
         ref={canvas}
         aria-hidden="true" // only decoration

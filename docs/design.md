@@ -54,11 +54,20 @@ The login page is playable, so visitors see what the app does before they log in
 - When the matching jobs have landed, the text changes to "Now imagine this with jobs that actually exist." and says what the app does. If none were kept, the first text stays for about 2 seconds.
 - The card keeps the same height in every step.
 - The Google button is always visible below the game and works at any moment. Nobody has to play. The "G" on it is the only place with colours that aren't ours, because Google's logo must keep its own.
+- "Try the demo" is a quiet link under the Google button, also always visible. It is small, because everything has to fit on a small phone.
 - Tiny job ads drift slowly behind the card and move aside for the mouse. They are faint, and fade near the card, so the card stays easy to read.
 - Kept jobs glide into a stack with job titles, and rejected ones slide away. Then ads from the background turn amber and join the stack. Only the game adds to it.
 - The stack is beside the card on a computer and below it on a phone. Everything fits on a small phone (375 x 667) without scrolling.
 - With "reduce motion" on (a device setting that switches off animations), the background is a still picture and the game works without movement. The first text still stays for about 2 seconds, so there is time to read it.
 - The jobs are always made up. Never use real jobs or companies here.
+
+## Demo
+
+The demo looks the same as the real app, with three differences:
+
+- A short note says that the jobs are made up. It is above the account button on a computer and at the top of the page on a phone, where an open job covers it.
+- "Open ad" looks the same but does nothing, and there is no "+ Add ad".
+- "Log out" only opens the login page.
 
 ## On a phone
 
