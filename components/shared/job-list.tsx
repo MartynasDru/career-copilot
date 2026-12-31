@@ -1,12 +1,18 @@
+import type { ReactNode } from "react";
 import { CompanyLetter } from "./company-letter";
 import { JobLink } from "./job-link";
 
-export type ListedJob = {
+type ListedJob = {
   /** The address that opens the job. */
   href: string;
   title: string;
   company: string;
+  /** Or where the job came from, e.g. "Added by you". */
   location: string;
+  /** A third line, e.g. the grade. */
+  status?: ReactNode;
+  /** Greys out the title, e.g. for an ad that was taken down. */
+  isMuted?: boolean;
 };
 
 type JobListProps = {
@@ -28,10 +34,17 @@ export function JobList({ jobs, selectedHref }: JobListProps) {
           >
             <CompanyLetter company={job.company} />
             <span>
-              <span className="block font-medium">{job.title}</span>
+              <span
+                className={`block font-medium ${job.isMuted ? "text-muted" : ""}`}
+              >
+                {job.title}
+              </span>
               <span className="block text-sm text-muted">
                 {job.company} · {job.location}
               </span>
+              {job.status && (
+                <span className="block text-sm">{job.status}</span>
+              )}
             </span>
           </JobLink>
         </li>

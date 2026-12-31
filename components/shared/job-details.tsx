@@ -8,12 +8,12 @@ type JobDetailsProps = {
   job: {
     title: string;
     company: string;
-    location: string;
+    location: string | null;
     url: string;
     salary: string | null;
     skills: string[];
     matchingSkills: string[];
-    neutralSummary: string;
+    neutralSummary: string | null;
   };
   /** The page a phone goes back to, e.g. "Inbox" at "/". */
   backTo: { label: string; href: string };
@@ -57,7 +57,7 @@ export function JobDetails({
         </div>
         <dl className="mt-6 space-y-3 text-sm">
           <Detail name="Company">{job.company}</Detail>
-          <Detail name="Location">{job.location}</Detail>
+          {job.location && <Detail name="Location">{job.location}</Detail>}
           {job.salary && <Detail name="Salary">{job.salary}</Detail>}
           {job.skills.length > 0 && (
             <Detail name="Skills">
@@ -74,7 +74,9 @@ export function JobDetails({
             </Detail>
           )}
         </dl>
-        <p className="mt-6 max-w-prose">{job.neutralSummary}</p>
+        {job.neutralSummary && (
+          <p className="mt-6 max-w-prose">{job.neutralSummary}</p>
+        )}
       </div>
       {children}
     </article>

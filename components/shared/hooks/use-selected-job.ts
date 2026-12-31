@@ -1,12 +1,15 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import type { InboxJob } from "@/lib/database/inbox";
 import { getJobAddress } from "../utils";
 
 /** Finds the job to show: the one in the address, or else the first one. */
-export function useSelectedJob(jobs: InboxJob[]) {
-  const idInAddress = Number(useSearchParams().get("job"));
-  const jobInAddress = jobs.find((job) => job.id === idInAddress);
+export function useSelectedJob<Job extends { id: number | string }>(
+  jobs: Job[],
+  /** The address of the page, e.g. "/graded". */
+  page: string,
+) {
+  const idInAddress = useSearchParams().get("job");
+  const jobInAddress = jobs.find((job) => String(job.id) === idInAddress);
 
   // Remembers which job was first. New jobs go to the top of the list, and
   // without this they would replace the job the user is reading.
@@ -14,7 +17,7 @@ export function useSelectedJob(jobs: InboxJob[]) {
   const firstJob = jobs.find((job) => job.id === firstJobId) ?? jobs[0];
 
   if (firstJob?.id !== firstJobId) {
-    setFirstJobId(firstJob?.id); // the remembered job has left the inbox
+    setFirstJobId(firstJob?.id); // the remembered job has left the list
   }
 
   const selectedJob = jobInAddress ?? firstJob;
@@ -23,8 +26,12 @@ export function useSelectedJob(jobs: InboxJob[]) {
   function selectNextJob() {
     const nextJob = jobs[jobs.indexOf(selectedJob) + 1];
 
-    // "Replace", so the back button returns to the list and not to a graded job.
-    window.history.replaceState(null, "", getJobAddress(nextJob?.id ?? null));
+    // "Replace", so the back button returns to the list and not to the last job.
+    window.history.replaceState(
+      null,
+      "",
+      getJobAddress(page, nextJob?.id ?? null),
+    );
   }
 
   return {

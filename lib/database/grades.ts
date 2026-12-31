@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { claudeVerdicts, grades, jobs } from "../../drizzle/schema";
+import { cache } from "react";
 import { db } from "./db";
 
 type Grade = {
@@ -67,8 +68,11 @@ export async function deleteGradedJob(userId: number, jobId: number) {
 /**
  * Returns the jobs this user graded and didn't delete, last graded first. The
  * Claude verdict, its reason and the failed criteria are left out, as in the inbox.
+ *
+ * The menu and the Graded page both need these jobs. "cache" makes them share
+ * one database read per visit.
  */
-export async function getGradedJobs(userId: number) {
+export const getGradedJobs = cache(async (userId: number) => {
   const rows = await db
     .select({
       id: jobs.id,
@@ -104,4 +108,4 @@ export async function getGradedJobs(userId: number) {
     skills: job.skills ?? [],
     matchingSkills: job.matchingSkills ?? [],
   }));
-}
+});

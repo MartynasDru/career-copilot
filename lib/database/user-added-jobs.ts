@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { userAddedJobs } from "../../drizzle/schema";
+import { cache } from "react";
 import { db } from "./db";
 
 type NewUserAddedJob = Pick<
@@ -44,8 +45,13 @@ export async function deleteUserAddedJob(userId: number, jobId: number) {
     );
 }
 
-/** Returns the jobs this user added and didn't delete, last added first. */
-export async function getUserAddedJobs(userId: number) {
+/**
+ * Returns the jobs this user added and didn't delete, last added first.
+ *
+ * The menu and the Graded page both need these jobs. "cache" makes them share
+ * one database read per visit.
+ */
+export const getUserAddedJobs = cache(async (userId: number) => {
   return db
     .select({
       id: userAddedJobs.id,
@@ -61,4 +67,4 @@ export async function getUserAddedJobs(userId: number) {
       and(eq(userAddedJobs.userId, userId), isNull(userAddedJobs.deletedAt)),
     )
     .orderBy(desc(userAddedJobs.addedAt), desc(userAddedJobs.id));
-}
+});
