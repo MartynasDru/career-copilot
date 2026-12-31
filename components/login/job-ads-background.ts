@@ -7,6 +7,8 @@ const SPACE_PER_AD = 24_000;
 const MOST_ADS = 160; // keeps huge screens calm and fast
 const PASSING_SHARE = 0.35;
 const STACK_WIDTH = 210; // enough for the longest job title
+const TITLE_WIDTH = 140; // the same on a phone, where the text is smaller
+const TITLE_PADDING = 14; // the empty space around a title on a phone
 const STACK_SIZE = 6; // three kept jobs and three matching ones
 const SHINE_SECONDS = 1;
 const SHINE_REACH = 28; // how far the light spreads to each side, in pixels
@@ -27,6 +29,8 @@ type Ad = {
   push: Point;
   lineWidths: number[];
 };
+
+type Box = { left: number; top: number; right: number; bottom: number };
 
 type StackedJob = { title: string; place: string };
 
@@ -51,6 +55,14 @@ const mix = (from: number, to: number, part: number) =>
 /** Starts and ends slowly. */
 const ease = (part: number) => part * part * (3 - 2 * part);
 
+/** How far a point is from a box. It is 0 inside the box. */
+function getDistance({ x, y }: Point, box: Box) {
+  return Math.hypot(
+    Math.max(box.left - x, 0, x - box.right),
+    Math.max(box.top - y, 0, y - box.bottom),
+  );
+}
+
 /** Starts the animation. Returns the ways to control it, or null if the browser can't draw. */
 export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
   const context = canvas.getContext("2d");
@@ -68,6 +80,8 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
   let layout = measure();
   let ads: Ad[] = [];
   let movingJobs: MovingJob[] = [];
+  /** For each place in the stack, from 0 (empty) to 1 (taken). Changes slowly, so ads fade calmly. */
+  let titleParts: number[] = Array(STACK_SIZE).fill(0);
   /** The last ad that shone. It shines while its age is below SHINE_SECONDS. */
   let shine: { ad: Ad; age: number } | null = null;
   let secondsToShine = random(2, 4);
@@ -84,15 +98,19 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
     const bottom = top + box.height;
     const isStackBeside = area.width - right > STACK_WIDTH;
     const stackStep = isStackBeside ? 46 : 34; // from one row to the next
-    // Beside the card, the stack grows upwards. Below it, it has two columns.
-    const stack = isStackBeside
-      ? {
-          left: right + 30,
-          right: right + STACK_WIDTH,
-          top: Math.min(top, bottom - 28 - (STACK_SIZE - 1) * stackStep) - 20,
-          bottom: bottom + 10,
-        }
-      : { left, right, top: bottom, bottom: bottom + 34 + 3 * stackStep };
+    // Beside the card, the stack grows upwards, and its place is always kept free.
+    const stackBeside = {
+      left: right + 30,
+      right: right + STACK_WIDTH,
+      top: Math.min(top, bottom - 28 - (STACK_SIZE - 1) * stackStep) - 20,
+      bottom: bottom + 10,
+    };
+    // Passing ads stay out of the part between these two.
+    const clearTop =
+      (isStackBeside ? Math.min(top, stackBeside.top) : top) - 30;
+    const clearBottom = (isStackBeside ? stackBeside.bottom : bottom) + 30;
+    const spaceAbove = Math.max(0, clearTop);
+    const spaceBelow = Math.max(0, area.height - clearBottom);
 
     return {
       width: area.width,
@@ -100,10 +118,11 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
       card: { left, top, right, bottom, centerX: (left + right) / 2 },
       isStackBeside,
       stackStep,
-      stack,
-      // Passing ads stay out of this part, so they never cross the stack.
-      clearTop: Math.min(top, stack.top) - 30,
-      clearBottom: stack.bottom + 30,
+      stackBeside,
+      clearTop,
+      clearBottom,
+      // The side with more space gets more of the passing ads.
+      aboveShare: spaceAbove / (spaceAbove + spaceBelow || 1),
     };
   }
 
@@ -154,12 +173,14 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
   }
 
   function getPosition(ad: Ad): Point {
-    const { width, height, card, clearTop, clearBottom } = layout;
+    const { width, height, card, clearTop, clearBottom, aboveShare } = layout;
     let y;
 
     if (ad.isPassing) {
-      const isAbove = ad.startHeight < 0.5;
-      const part = isAbove ? ad.startHeight * 2 : ad.startHeight * 2 - 1;
+      const isAbove = ad.startHeight < aboveShare;
+      const part = isAbove
+        ? ad.startHeight / aboveShare
+        : (ad.startHeight - aboveShare) / (1 - aboveShare);
       y = isAbove
         ? mix(0, clearTop, part)
         : mix(clearBottom, Math.max(clearBottom, height), part);
@@ -176,17 +197,27 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
   }
 
   /** Ads get fainter as they come close to the card or the stack. */
-  function getOpacity({ x, y }: Point) {
-    const getDistance = (box: typeof layout.stack) =>
-      Math.hypot(
-        Math.max(box.left - x, 0, x - box.right),
-        Math.max(box.top - y, 0, y - box.bottom),
-      );
+  function getOpacity(position: Point) {
+    const { card, isStackBeside, stackBeside } = layout;
+    const cardPart = clamp((getDistance(position, card) + 10) / 90);
 
-    return (
-      clamp((getDistance(layout.card) + 10) / 90) *
-      clamp((getDistance(layout.stack) - 30) / 60)
-    );
+    if (isStackBeside) {
+      const distance = getDistance(position, stackBeside);
+      return cardPart * clamp((distance - 30) / 60);
+    }
+
+    // On a phone there is little space, so ads only fade right at a title.
+    return titleParts.reduce((opacity, titlePart, index) => {
+      const { x, y } = getStackPlace(index);
+      const title = {
+        left: x - AD_WIDTH / 2 - TITLE_PADDING,
+        right: x + TITLE_WIDTH + AD_WIDTH / 2 + TITLE_PADDING,
+        top: y - 22 - TITLE_PADDING,
+        bottom: y + 28 + TITLE_PADDING,
+      };
+      const distance = getDistance(position, title);
+      return opacity * mix(1, clamp(distance / 20), titlePart);
+    }, cardPart);
   }
 
   function getStackPlace(index: number): Point {
@@ -351,7 +382,7 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
         position.x < layout.width - AD_WIDTH / 2 &&
         position.y > 10 &&
         position.y < layout.height - 10 &&
-        getOpacity(position) === 1
+        getOpacity(position) > 0.99
       );
     });
     if (choices.length === 0) return; // tries again on the next frame
@@ -365,6 +396,12 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
     // Rejected jobs are gone after they fade.
     movingJobs = movingJobs.filter(
       ({ isKept, age, duration }) => isKept || age < duration,
+    );
+
+    const keptCount = movingJobs.filter(({ isKept }) => isKept).length;
+    const softness = 1 - Math.exp(-3 * seconds);
+    titleParts = titleParts.map((part, index) =>
+      mix(part, index < keptCount ? 1 : 0, softness),
     );
   }
 
@@ -423,7 +460,7 @@ export function startJobAds(canvas: HTMLCanvasElement, card: HTMLElement) {
 
   function clearJobs() {
     movingJobs = [];
-    draw();
+    if (reducedMotion.matches) finishMoving();
   }
 
   function showFrame(time: number) {
