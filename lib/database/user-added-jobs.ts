@@ -52,6 +52,7 @@ export async function getUserAddedJobs(userId: number) {
       company: userAddedJobs.company,
       title: userAddedJobs.title,
       url: userAddedJobs.url,
+      skills: userAddedJobs.skills,
       reason: userAddedJobs.reason,
       addedAt: userAddedJobs.addedAt,
     })

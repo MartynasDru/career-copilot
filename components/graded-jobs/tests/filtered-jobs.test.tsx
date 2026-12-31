@@ -28,6 +28,10 @@ const savedJob = {
   title: "Front End Engineer",
   location: "Vilnius",
   url: "https://example.com/1",
+  salary: null,
+  skills: ["React"],
+  matchingSkills: ["React"],
+  neutralSummary: "Builds web pages.",
   takenDownAt: null,
   relevant: true,
   reason: "Good team",
@@ -46,6 +50,7 @@ const userAddedJob = {
   company: "Redowl",
   title: "Web Developer",
   url: "https://example.com/added",
+  skills: ["CSS"],
   reason: "Small team",
   addedAt: "2026-12-19 10:00:00+00",
 };
