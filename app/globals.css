@@ -19,6 +19,21 @@
   /* Only for skills the user has and the word "Relevant". */
   --color-positive: #8fdcac;
   --color-positive-surface: #22392a;
+
+  /* Behind the company letters. They only help to tell companies apart, so none
+     of them looks like green, amber or the error red. */
+  --color-company-1: #2f5f9e;
+  --color-company-2: #1f6b7c;
+  --color-company-3: #6247a8;
+  --color-company-4: #8a3f86;
+  --color-company-5: #9a3f5c;
+  --color-company-6: #5b6472;
+
+  /* The title of the selected job, the largest text on the page. */
+  --text-job-title: 2rem;
+  --text-job-title--line-height: 1.25;
+  --text-job-title-phone: 1.625rem;
+  --text-job-title-phone--line-height: 1.25;
 }
 
 /* "inline", because next/font sets the font's real name on the page. */

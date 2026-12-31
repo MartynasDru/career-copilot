@@ -1,9 +1,16 @@
+import { Briefcase, User } from "lucide-react";
+import type { ReactNode } from "react";
 import { LogOutButton } from "../login/log-out-button";
 import { Logo } from "./logo";
 import { MenuLink } from "./menu-link";
 
+type MenuProps = {
+  /** The number of jobs to grade. The layout loads it. */
+  inboxCount: ReactNode;
+};
+
 /** A bar at the bottom on a phone, and a column on the left on a computer. */
-export function Menu() {
+export function Menu({ inboxCount }: MenuProps) {
   return (
     <nav
       aria-label="Main"
@@ -13,8 +20,17 @@ export function Menu() {
         <Logo />
       </div>
       <ul className="flex md:flex-col md:gap-1">
-        <MenuLink href="/" icon="briefcase" label="Jobs" />
-        <MenuLink href="/profile" icon="person" label="Profile" />
+        <MenuLink
+          href="/"
+          icon={<Briefcase className="size-4" />}
+          label="Jobs"
+          count={inboxCount}
+        />
+        <MenuLink
+          href="/profile"
+          icon={<User className="size-4" />}
+          label="Profile"
+        />
       </ul>
       {/* On a phone, "Log out" is at the top of the Profile page. */}
       <div className="mt-1 hidden md:block">

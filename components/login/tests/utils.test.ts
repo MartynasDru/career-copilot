@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { getLoginError } from "../get-login-error";
+import { getLoginError } from "../utils";
 
 test("says No access only when the account isn't allowed", () => {
   expect(getLoginError("AccessDenied")).toMatch(/^No access/);

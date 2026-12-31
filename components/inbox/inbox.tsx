@@ -3,7 +3,7 @@ import { getLastCheckDay } from "@/lib/database/check-state";
 import { getInboxJobs } from "@/lib/database/inbox";
 import { requireUserId } from "@/lib/auth/current-user";
 import { DailyCheck } from "./daily-check";
-import { InboxCard } from "./inbox-card";
+import { InboxView } from "./inbox-view";
 
 // Runs on the server, so it can wait for the jobs without useEffect.
 export async function Inbox() {
@@ -18,21 +18,14 @@ export async function Inbox() {
   ]);
 
   return (
-    <>
+    <InboxView jobs={jobs}>
       <DailyCheck lastCheckDay={lastCheckDay}>
         {jobs.length === 0 && (
-          <p className="mt-6">
+          <p className="px-5 pt-5">
             No new jobs to grade. To see more, add more companies to your list.
           </p>
         )}
       </DailyCheck>
-      {jobs.length > 0 && (
-        <ul className="mt-6 space-y-4">
-          {jobs.map((job) => (
-            <InboxCard key={job.id} job={job} />
-          ))}
-        </ul>
-      )}
-    </>
+    </InboxView>
   );
 }

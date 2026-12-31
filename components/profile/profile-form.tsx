@@ -6,7 +6,7 @@ import type { getProfile } from "@/lib/database/profile";
 import { Button } from "../shared/button";
 import { ErrorMessage } from "../shared/error-message";
 import { TextField } from "../shared/text-field";
-import { useSaving } from "../shared/use-saving";
+import { useSaving } from "../shared/hooks/use-saving";
 
 type ProfileFormProps = {
   profile: Awaited<ReturnType<typeof getProfile>>;

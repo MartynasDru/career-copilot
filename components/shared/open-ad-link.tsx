@@ -1,3 +1,5 @@
+import { ExternalLink } from "lucide-react";
+
 /** Opens the original job ad in a new tab. */
 export function OpenAdLink({ url }: { url: string }) {
   return (
@@ -5,8 +7,9 @@ export function OpenAdLink({ url }: { url: string }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="inline-block text-sm text-accent underline underline-offset-4 hover:text-foreground"
+      className="inline-flex items-center gap-2 text-sm text-accent underline underline-offset-4 hover:text-foreground"
     >
+      <ExternalLink className="size-4" />
       Open ad
     </a>
   );

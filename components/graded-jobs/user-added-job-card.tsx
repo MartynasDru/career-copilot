@@ -3,7 +3,7 @@ import type { UserAddedJob } from "@/lib/database/user-added-jobs";
 import { Button } from "../shared/button";
 import { ErrorMessage } from "../shared/error-message";
 import { OpenAdLink } from "../shared/open-ad-link";
-import { useSaving } from "../shared/use-saving";
+import { useSaving } from "../shared/hooks/use-saving";
 
 /** A job the user found and added. It is always relevant, so its grade can't be changed. */
 export function UserAddedJobCard({ job }: { job: UserAddedJob }) {
