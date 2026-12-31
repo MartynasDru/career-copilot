@@ -11,7 +11,7 @@ type GradeBarProps = {
   onGraded: () => void;
 };
 
-/** The reason and the grade buttons. The buttons stay at the bottom of the open job. */
+/** The reason and the grade buttons. The buttons stay at the bottom of the selected job. */
 export function GradeBar({ jobId, onGraded }: GradeBarProps) {
   const { reason, setReason, isSaving, hasFailed, saveGrade } = useGrade({
     jobId,

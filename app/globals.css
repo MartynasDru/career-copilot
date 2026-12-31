@@ -29,7 +29,7 @@
   --color-company-5: #9a3f5c;
   --color-company-6: #5b6472;
 
-  /* The title of the open job, the largest text on the page. */
+  /* The title of the selected job, the largest text on the page. */
   --text-job-title: 2rem;
   --text-job-title--line-height: 1.25;
   --text-job-title-phone: 1.625rem;

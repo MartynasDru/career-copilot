@@ -4,7 +4,7 @@ import type { InboxJob } from "@/lib/database/inbox";
 import { getJobAddress } from "../utils";
 
 /** Finds the job to show: the one in the address, or else the first one. */
-export function useOpenJob(jobs: InboxJob[]) {
+export function useSelectedJob(jobs: InboxJob[]) {
   const idInAddress = Number(useSearchParams().get("job"));
   const jobInAddress = jobs.find((job) => job.id === idInAddress);
 
@@ -17,19 +17,20 @@ export function useOpenJob(jobs: InboxJob[]) {
     setFirstJobId(firstJob?.id); // the remembered job has left the inbox
   }
 
-  const openJob = jobInAddress ?? firstJob;
+  const selectedJob = jobInAddress ?? firstJob;
 
-  /** Opens the job below the open one. Below the last job, it goes back to the list. */
-  function openNextJob() {
-    const nextJob = jobs[jobs.indexOf(openJob) + 1];
+  /** Opens the job below the selected one. Below the last job, it goes back to the list. */
+  function selectNextJob() {
+    const nextJob = jobs[jobs.indexOf(selectedJob) + 1];
 
     // "Replace", so the back button returns to the list and not to a graded job.
     window.history.replaceState(null, "", getJobAddress(nextJob?.id ?? null));
   }
 
   return {
-    openJob,
-    isInAddress: jobInAddress !== undefined,
-    openNextJob,
+    selectedJob,
+    /** True if the address has no job, so this is just the first one. */
+    isDefaultJob: jobInAddress === undefined,
+    selectNextJob,
   };
 }

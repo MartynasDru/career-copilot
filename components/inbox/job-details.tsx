@@ -6,14 +6,18 @@ import { GradeBar } from "./grade-bar";
 import { JobLink } from "./job-link";
 import { SkillPill } from "./skill-pill";
 
-type OpenJobProps = {
+type JobDetailsProps = {
   job: InboxJob;
   /** On a phone, shows the job over the whole screen. Otherwise only a computer shows it. */
   isFullScreenOnPhone: boolean;
   onGraded: () => void;
 };
 
-export function OpenJob({ job, isFullScreenOnPhone, onGraded }: OpenJobProps) {
+export function JobDetails({
+  job,
+  isFullScreenOnPhone,
+  onGraded,
+}: JobDetailsProps) {
   return (
     <article
       // The layout looks for this mark, to hide the menu and the list on a phone.

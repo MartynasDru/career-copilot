@@ -4,18 +4,18 @@ import { JobLink } from "./job-link";
 
 type JobListProps = {
   jobs: InboxJob[];
-  openJobId: number;
+  selectedJobId: number;
 };
 
-export function JobList({ jobs, openJobId }: JobListProps) {
+export function JobList({ jobs, selectedJobId }: JobListProps) {
   return (
     <ul className="space-y-1 p-2">
       {jobs.map((job) => (
         <li key={job.id}>
           <JobLink
             jobId={job.id}
-            aria-current={job.id === openJobId ? "true" : undefined}
-            // A phone never shows the list and the open job together, so there
+            aria-current={job.id === selectedJobId ? "true" : undefined}
+            // A phone never shows the list and the selected job together, so there
             // is nothing to mark.
             className="flex items-center gap-3 rounded-lg px-3 py-2.5 hover:bg-control md:aria-current:bg-control"
           >

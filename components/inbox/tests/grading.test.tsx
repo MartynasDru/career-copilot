@@ -51,7 +51,7 @@ test.each([
   { key: "r", relevant: true },
   { key: "R", relevant: true },
   { key: "n", relevant: false },
-])('the "$key" key grades the open job', async ({ key, relevant }) => {
+])('the "$key" key grades the selected job', async ({ key, relevant }) => {
   openJob(2);
   await userEvent.keyboard(key);
 

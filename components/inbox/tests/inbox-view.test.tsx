@@ -25,7 +25,7 @@ function showInbox(shownJobs: InboxJob[]) {
   return <InboxView jobs={shownJobs}>{null}</InboxView>;
 }
 
-function getOpenTitle() {
+function getSelectedTitle() {
   return screen.getByRole("heading", { level: 2 }).textContent;
 }
 
@@ -33,7 +33,7 @@ test("opens the job in the address", () => {
   setAddress("job=2");
   render(showInbox(jobs));
 
-  expect(getOpenTitle()).toBe("Product Engineer");
+  expect(getSelectedTitle()).toBe("Product Engineer");
 });
 
 test.each(["", "job=99", "job=abc"])(
@@ -42,25 +42,25 @@ test.each(["", "job=99", "job=abc"])(
     setAddress(search);
     render(showInbox(jobs));
 
-    expect(getOpenTitle()).toBe("Web Engineer");
+    expect(getSelectedTitle()).toBe("Web Engineer");
   },
 );
 
-test("new jobs don't replace the open job or the typed reason", async () => {
+test("new jobs don't replace the selected job or the typed reason", async () => {
   const { rerender } = render(showInbox(jobs));
   await userEvent.type(screen.getByLabelText("Reason (optional)"), "Good team");
 
   rerender(showInbox([makeJob(4, "Mobile Engineer"), ...jobs]));
 
   expect(screen.getByRole("link", { name: /Mobile Engineer/ })).toBeTruthy();
-  expect(getOpenTitle()).toBe("Web Engineer");
+  expect(getSelectedTitle()).toBe("Web Engineer");
   expect(screen.getByDisplayValue("Good team")).toBeTruthy();
 });
 
-test("opens another job when the open one leaves the inbox", () => {
+test("opens another job when the selected one leaves the inbox", () => {
   const { rerender } = render(showInbox(jobs));
 
   rerender(showInbox([jobs[1]]));
 
-  expect(getOpenTitle()).toBe("Product Engineer");
+  expect(getSelectedTitle()).toBe("Product Engineer");
 });

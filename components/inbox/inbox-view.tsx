@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import type { InboxJob } from "@/lib/database/inbox";
 import { PageHeader } from "../shared/page-header";
 import { JobList } from "./job-list";
-import { OpenJob } from "./open-job";
-import { useOpenJob } from "./hooks/use-open-job";
+import { JobDetails } from "./job-details";
+import { useSelectedJob } from "./hooks/use-selected-job";
 
 type InboxViewProps = {
   jobs: InboxJob[];
@@ -13,9 +13,9 @@ type InboxViewProps = {
   children: ReactNode;
 };
 
-/** The list and the open job: side by side on a computer, one at a time on a phone. */
+/** The list and the selected job: side by side on a computer, one at a time on a phone. */
 export function InboxView({ jobs, children }: InboxViewProps) {
-  const { openJob, isInAddress, openNextJob } = useOpenJob(jobs);
+  const { selectedJob, isDefaultJob, selectNextJob } = useSelectedJob(jobs);
 
   return (
     // As tall as the screen, minus the layout's 0.5rem gap above and below.
@@ -31,15 +31,17 @@ export function InboxView({ jobs, children }: InboxViewProps) {
         </PageHeader>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {children}
-          {openJob && <JobList jobs={jobs} openJobId={openJob.id} />}
+          {selectedJob && (
+            <JobList jobs={jobs} selectedJobId={selectedJob.id} />
+          )}
         </div>
       </div>
-      {openJob && (
-        <OpenJob
-          key={openJob.id} // a new job starts at the top, with an empty reason
-          job={openJob}
-          isFullScreenOnPhone={isInAddress}
-          onGraded={openNextJob}
+      {selectedJob && (
+        <JobDetails
+          key={selectedJob.id} // a new job starts at the top, with an empty reason
+          job={selectedJob}
+          isFullScreenOnPhone={!isDefaultJob}
+          onGraded={selectNextJob}
         />
       )}
     </div>
