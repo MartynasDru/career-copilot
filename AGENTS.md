@@ -4,6 +4,8 @@
 
 Before any task, read `docs/brief.md` (what we're building and why) and the GitHub issue you're working on. If they disagree, stop and ask me.
 
+Before changing any page, read `docs/design.md` (how the app looks and why).
+
 ## Commits
 
 Conventional Commits: `type: short lowercase description [COPILOT-N]`

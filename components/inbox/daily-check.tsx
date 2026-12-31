@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { getLocalDay } from "@/lib/shared/local-day";
+import { ErrorMessage } from "../shared/error-message";
 
 const REFRESH_MS = 5_000;
 const RETRY_MS = 15_000;
@@ -76,9 +77,12 @@ export function DailyCheck({ lastCheckDay, children }: DailyCheckProps) {
   return (
     <>
       {state === "failed" && (
-        <p role="alert" className="mt-6 text-red-700 dark:text-red-400">
-          Couldn&apos;t look for new jobs. Please reload the page to try again.
-        </p>
+        <div className="mt-6">
+          <ErrorMessage>
+            Couldn&apos;t look for new jobs. Please reload the page to try
+            again.
+          </ErrorMessage>
+        </div>
       )}
       {children}
     </>

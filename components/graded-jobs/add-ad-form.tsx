@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { addAd, addFeedJob, readAdLink, readAdText } from "@/app/actions";
 import { Button } from "../shared/button";
+import { ErrorMessage } from "../shared/error-message";
 import { useSaving } from "../shared/use-saving";
 import { TextField } from "../shared/text-field";
 
@@ -77,7 +78,7 @@ export function AddAdForm({ onSaved }: AddAdFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-3 rounded-lg border border-foreground/20 p-4 text-sm"
+      className="space-y-3 rounded-lg border border-line bg-card p-4 text-sm"
     >
       {/* Switches off every field at once while the app is working. */}
       <fieldset disabled={isSaving} className="space-y-3">
@@ -140,16 +141,18 @@ export function AddAdForm({ onSaved }: AddAdFormProps) {
             rows={2}
           />
         )}
-        <Button type="submit">{isLastStep ? "Save ad" : "Next"}</Button>
+        <Button type="submit" look="main">
+          {isLastStep ? "Save ad" : "Next"}
+        </Button>
       </fieldset>
       {isSaving && (
         <p role="status">{isLastStep ? "Saving…" : "Reading the ad…"}</p>
       )}
       {hasFailed && (
-        <p role="alert" className="text-red-700 dark:text-red-400">
+        <ErrorMessage>
           {isLastStep ? "It wasn't saved." : "The ad couldn't be read."} Please
           check the fields and try again.
-        </p>
+        </ErrorMessage>
       )}
     </form>
   );

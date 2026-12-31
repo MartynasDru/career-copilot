@@ -61,9 +61,10 @@ export function FilteredJobs({ jobs, userAddedJobs }: FilteredJobsProps) {
         {filters.map((name) => (
           <Button
             key={name}
+            look="quiet"
             onClick={() => setFilter(name)}
             aria-pressed={name === filter} // tells screen readers which one is on
-            className="aria-pressed:bg-foreground aria-pressed:text-background"
+            className="aria-pressed:bg-control aria-pressed:text-foreground"
           >
             {name}
           </Button>
