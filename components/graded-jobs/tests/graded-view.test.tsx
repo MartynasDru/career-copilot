@@ -7,17 +7,30 @@ import type { GradedJob } from "@/lib/database/grades";
 import type { UserAddedJob } from "@/lib/database/user-added-jobs";
 import { GradedView } from "../graded-view";
 
-const { deleteJob, gradeJob, removeUserAddedJob, useSearchParams } = vi.hoisted(
-  () => ({
-    deleteJob: vi.fn(),
-    gradeJob: vi.fn(),
-    removeUserAddedJob: vi.fn(),
-    useSearchParams: vi.fn(),
-  }),
-);
+const {
+  addFeedJob,
+  deleteJob,
+  gradeJob,
+  readAdLink,
+  removeUserAddedJob,
+  useSearchParams,
+} = vi.hoisted(() => ({
+  addFeedJob: vi.fn(),
+  readAdLink: vi.fn(),
+  deleteJob: vi.fn(),
+  gradeJob: vi.fn(),
+  removeUserAddedJob: vi.fn(),
+  useSearchParams: vi.fn(),
+}));
 
 vi.mock("next/navigation", () => ({ useSearchParams }));
-vi.mock("@/app/actions", () => ({ deleteJob, gradeJob, removeUserAddedJob }));
+vi.mock("@/app/actions", () => ({
+  addFeedJob,
+  deleteJob,
+  gradeJob,
+  readAdLink,
+  removeUserAddedJob,
+}));
 
 const webJob: GradedJob = {
   id: 1,
@@ -220,4 +233,36 @@ test("a taken-down ad says so in the list and in the job", () => {
 
   screen.getByText("Relevant · Ad taken down"); // throws if missing
   screen.getByText("This ad was taken down.");
+});
+
+test("the tip counts every relevant job until there are 3", () => {
+  renderJobs([webJob, salesJob]);
+  screen.getByText(/Relevant so far: 2/); // throws if missing
+
+  cleanup();
+  renderJobs([webJob, mobileJob]);
+  expect(screen.queryByText(/Relevant so far/)).toBeNull();
+});
+
+test("after adding an ad, says which one, closes the form and shows the relevant jobs", async () => {
+  readAdLink.mockResolvedValue({
+    status: "in feed",
+    job: { id: 1, title: "Web Engineer", company: "Bluefox" },
+  });
+  renderJobs();
+  await click("Not relevant");
+
+  await click("Add ad");
+  await userEvent.type(
+    screen.getByLabelText("Link to a job you like"),
+    "https://example.com/1",
+  );
+  await click("Next");
+  await userEvent.click(await screen.findByRole("button", { name: "Save ad" }));
+
+  expect((await screen.findByText(/^Job ad added/)).textContent).toBe(
+    "Job ad added: Web Engineer",
+  );
+  expect(screen.queryByRole("button", { name: "Save ad" })).toBeNull();
+  expect(getListLinks()).toHaveLength(3);
 });

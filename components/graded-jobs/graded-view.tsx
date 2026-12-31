@@ -1,5 +1,6 @@
 "use client"; // Runs in the browser, because the filters react to clicks.
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import type { GradedJob } from "@/lib/database/grades";
 import type { UserAddedJob } from "@/lib/database/user-added-jobs";
@@ -9,11 +10,14 @@ import { JobDetails } from "../shared/job-details";
 import { JobList } from "../shared/job-list";
 import { SplitView } from "../shared/split-view";
 import { getJobAddress } from "../shared/utils";
+import { AddAdForm } from "./add-ad-form";
 import { SavedGrade } from "./saved-grade";
 import { combineJobs, type ShownJob } from "./utils";
 
 const PAGE = "/graded";
 const JOBS_PER_STEP = 20;
+// Enough examples for Claude to start seeing what the user likes.
+const SUGGESTED_JOBS = 3;
 
 const filters = ["Relevant", "Not relevant", "All"] as const;
 type Filter = (typeof filters)[number];
@@ -30,8 +34,12 @@ type GradedViewProps = {
 export function GradedView({ jobs, userAddedJobs }: GradedViewProps) {
   const [filter, setFilter] = useState<Filter>("Relevant");
   const [listLength, setListLength] = useState(JOBS_PER_STEP);
+  const [isAdding, setIsAdding] = useState(false);
+  const [addedTitle, setAddedTitle] = useState<string | null>(null);
 
-  const filteredJobs = combineJobs(jobs, userAddedJobs).filter((job) =>
+  const allJobs = combineJobs(jobs, userAddedJobs);
+  const relevantCount = allJobs.filter((job) => job.relevant).length;
+  const filteredJobs = allJobs.filter((job) =>
     isInFilter(job.relevant, filter),
   );
   const { selectedJob, isDefaultJob, selectNextJob } = useSelectedJob(
@@ -51,11 +59,50 @@ export function GradedView({ jobs, userAddedJobs }: GradedViewProps) {
     setListLength(JOBS_PER_STEP);
   }
 
+  function toggleForm() {
+    setIsAdding(!isAdding);
+    setAddedTitle(null);
+  }
+
+  function showAddedAd(title: string) {
+    setIsAdding(false);
+    setAddedTitle(title);
+    changeFilter("Relevant");
+  }
+
   return (
     <SplitView
       title="Graded"
+      headerExtra={
+        <Button onClick={toggleForm} className="flex items-center gap-2">
+          {isAdding ? (
+            "Cancel"
+          ) : (
+            <>
+              <Plus className="size-4" />
+              Add ad
+            </>
+          )}
+        </Button>
+      }
       list={
         <>
+          {relevantCount < SUGGESTED_JOBS && (
+            <p className="px-5 pt-5 text-sm">
+              Tip: add {SUGGESTED_JOBS} job ads you like, as examples of what
+              fits you. Relevant so far: {relevantCount}.
+            </p>
+          )}
+          {isAdding && (
+            <div className="px-3 pt-3">
+              <AddAdForm onSaved={showAddedAd} />
+            </div>
+          )}
+          {addedTitle && (
+            <p role="status" className="px-5 pt-5 text-sm">
+              Job ad added: <strong>{addedTitle}</strong>
+            </p>
+          )}
           <div className="flex flex-wrap gap-1 px-3 pt-3">
             {filters.map((name) => (
               <Button
