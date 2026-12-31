@@ -11,6 +11,7 @@ type SignInButtonProps = {
 export function SignInButton({ returnTo }: SignInButtonProps) {
   return (
     <Button
+      className="w-full"
       onClick={() =>
         signIn(
           "google",
