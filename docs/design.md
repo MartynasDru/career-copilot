@@ -2,7 +2,7 @@
 
 Career Copilot is a calm, dark app for reading and grading one job at a time. The background is warm dark grey, with amber for the few things that should stand out. On a computer, the menu, the list of jobs and the selected job sit side by side. On a phone, they take turns on the screen.
 
-The pictures below show the approved design with made-up jobs. Where a picture and a rule disagree, follow the rule: the company letters, the larger job title and the amber inbox count were decided after the pictures were made.
+The pictures below show the approved design with made-up jobs. Where a picture and a rule disagree, follow the rule: the company letters, the larger job title, the amber inbox count and the account button were decided after the pictures were made.
 
 ## Colours
 
@@ -35,6 +35,13 @@ Text must be easy to read against its background (WCAG AA, a standard for text c
 - After you grade a job, the next one opens.
 - Claude's verdict never shows in the inbox, because it would influence your grade.
 
+## Account button
+
+- It shows your initial in a grey circle and your name, at the bottom of the menu on a computer. A phone shows only the circle.
+- A click opens a small popup with your email and "Log out". It opens upwards on a computer and downwards on a phone.
+- A click outside or Escape closes it.
+- "Log out" doesn't ask "Are you sure?", because it already takes two clicks and logging back in is easy.
+
 ## Login page
 
 The login page is playable, so visitors see what the app does before they log in.
@@ -49,7 +56,7 @@ The login page is playable, so visitors see what the app does before they log in
 
 ## On a phone
 
-- The menu is a bar at the bottom. "Log out" is at the top of the Profile page.
+- The menu is a bar at the bottom. The account button is a circle at the top right of the Profile page.
 - Tapping a job opens it full screen and hides the menu.
 - "‹ Inbox" or "‹ Graded" at the top, or the phone's back button, returns to the list. So does grading the last job.
 

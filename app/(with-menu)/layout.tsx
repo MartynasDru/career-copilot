@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { Account } from "@/components/account/account";
 import { GradedCount } from "@/components/graded-jobs/graded-count";
 import { InboxCount } from "@/components/inbox/inbox-count";
 import { Menu } from "@/components/menu/menu";
@@ -20,6 +21,11 @@ export default function LayoutWithMenu({ children }: { children: ReactNode }) {
         gradedCount={
           <Suspense>
             <GradedCount />
+          </Suspense>
+        }
+        account={
+          <Suspense>
+            <Account />
           </Suspense>
         }
       />
