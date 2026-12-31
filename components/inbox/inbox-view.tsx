@@ -3,9 +3,11 @@
 import type { ReactNode } from "react";
 import type { InboxJob } from "@/lib/database/inbox";
 import { PageHeader } from "../shared/page-header";
-import { JobList } from "./job-list";
-import { JobDetails } from "./job-details";
+import { JobDetails } from "../shared/job-details";
+import { JobList } from "../shared/job-list";
+import { GradeBar } from "./grade-bar";
 import { useSelectedJob } from "./hooks/use-selected-job";
+import { getJobAddress } from "./utils";
 
 type InboxViewProps = {
   jobs: InboxJob[];
@@ -32,7 +34,13 @@ export function InboxView({ jobs, children }: InboxViewProps) {
         <div className="min-h-0 flex-1 overflow-y-auto">
           {children}
           {selectedJob && (
-            <JobList jobs={jobs} selectedJobId={selectedJob.id} />
+            <JobList
+              jobs={jobs.map((job) => ({
+                ...job,
+                href: getJobAddress(job.id),
+              }))}
+              selectedHref={getJobAddress(selectedJob.id)}
+            />
           )}
         </div>
       </div>
@@ -40,9 +48,11 @@ export function InboxView({ jobs, children }: InboxViewProps) {
         <JobDetails
           key={selectedJob.id} // a new job starts at the top, with an empty reason
           job={selectedJob}
+          backTo={{ label: "Inbox", href: getJobAddress(null) }}
           isFullScreenOnPhone={!isDefaultJob}
-          onGraded={selectNextJob}
-        />
+        >
+          <GradeBar jobId={selectedJob.id} onGraded={selectNextJob} />
+        </JobDetails>
       )}
     </div>
   );
