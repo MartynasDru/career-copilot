@@ -1,7 +1,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { InboxJob } from "@/lib/database/inbox";
-import { getJobAddress } from "./job-address";
+import { getJobAddress } from "../utils";
 
 /** Finds the job to show: the one in the address, or else the first one. */
 export function useOpenJob(jobs: InboxJob[]) {

@@ -3,7 +3,7 @@
 import { Button } from "./button";
 import { ErrorMessage } from "./error-message";
 import { TextField } from "./text-field";
-import { useGrade, type GradeOptions } from "./use-grade";
+import { useGrade, type GradeOptions } from "./hooks/use-grade";
 
 export function GradeForm({ jobId, savedReason, onSaved }: GradeOptions) {
   const { reason, setReason, isSaving, hasFailed, saveGrade } = useGrade({

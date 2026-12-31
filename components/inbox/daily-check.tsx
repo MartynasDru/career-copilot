@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { ErrorMessage } from "../shared/error-message";
-import { useDailyCheck } from "./use-daily-check";
+import { useDailyCheck } from "./hooks/use-daily-check";
 
 type DailyCheckProps = {
   /** The user's local date when a check last finished. */

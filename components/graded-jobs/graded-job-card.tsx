@@ -5,7 +5,7 @@ import { Button } from "../shared/button";
 import { ErrorMessage } from "../shared/error-message";
 import { GradeForm } from "../shared/grade-form";
 import { OpenAdLink } from "../shared/open-ad-link";
-import { useSaving } from "../shared/use-saving";
+import { useSaving } from "../shared/hooks/use-saving";
 
 export function GradedJobCard({ job }: { job: GradedJob }) {
   const [isEditing, setIsEditing] = useState(false);

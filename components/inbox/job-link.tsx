@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
-import { getJobAddress } from "./job-address";
+import { getJobAddress } from "./utils";
 
 type JobLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
   /** The job to open. Without one, the link goes back to the list. */

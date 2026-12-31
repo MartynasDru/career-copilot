@@ -5,7 +5,7 @@ import type { InboxJob } from "@/lib/database/inbox";
 import { PageHeader } from "../shared/page-header";
 import { JobList } from "./job-list";
 import { OpenJob } from "./open-job";
-import { useOpenJob } from "./use-open-job";
+import { useOpenJob } from "./hooks/use-open-job";
 
 type InboxViewProps = {
   jobs: InboxJob[];

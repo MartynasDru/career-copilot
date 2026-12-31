@@ -50,6 +50,10 @@ Example:
 **Tests:** Greenhouse and Ashby links are recognised; other links ask for the text.
 ```
 
+## Component files
+
+Small helper functions go in one `utils.ts` inside the feature's folder, and hooks go in its `hooks` folder. Don't create a separate file for each helper.
+
 ## Page text
 
 Text on the page is for someone who doesn't know how the app works inside: say what happened or what to do next, never how jobs are stored or tracked.

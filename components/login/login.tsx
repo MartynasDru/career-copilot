@@ -1,5 +1,5 @@
 import { ErrorMessage } from "../shared/error-message";
-import { getLoginError } from "./get-login-error";
+import { getLoginError } from "./utils";
 import { SignInButton } from "./sign-in-button";
 
 type LoginProps = {

@@ -3,8 +3,8 @@ import { useRef, type ComponentProps } from "react";
 import { Button } from "../shared/button";
 import { ErrorMessage } from "../shared/error-message";
 import { TextField } from "../shared/text-field";
-import { useGrade } from "../shared/use-grade";
-import { useGradeKeys } from "./use-grade-keys";
+import { useGrade } from "../shared/hooks/use-grade";
+import { useGradeKeys } from "./hooks/use-grade-keys";
 
 type GradeBarProps = {
   jobId: number;
