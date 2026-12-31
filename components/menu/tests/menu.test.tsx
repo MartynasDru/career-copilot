@@ -15,7 +15,7 @@ test.each([
   { address: "/profile", openPage: "Profile" },
 ])('marks "$openPage" as the open page', ({ address, openPage }) => {
   usePathname.mockReturnValue(address);
-  render(<Menu />);
+  render(<Menu inboxCount={null} />);
 
   // Screen readers use "current" to say which page is open.
   const openLinks = screen.getAllByRole("link", { current: "page" });

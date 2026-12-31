@@ -8,6 +8,7 @@ import {
   notExists,
   sql,
 } from "drizzle-orm";
+import { cache } from "react";
 import {
   claudeVerdicts,
   companies,
@@ -22,8 +23,11 @@ export type InboxJob = Awaited<ReturnType<typeof getInboxJobs>>[number];
 /**
  * Returns the jobs waiting for this user's grade, newest first. The Claude verdict,
  * reason and failed criteria are left out, so they can't influence the grade.
+ *
+ * The menu and the inbox both need these jobs. "cache" makes them share one
+ * database read per visit.
  */
-export async function getInboxJobs(userId: number) {
+export const getInboxJobs = cache(async (userId: number) => {
   return db
     .select({
       id: jobs.id,
@@ -55,7 +59,7 @@ export async function getInboxJobs(userId: number) {
       ),
     )
     .orderBy(desc(jobs.createdAt), desc(jobs.id));
-}
+});
 
 /**
  * Leaves out jobs of companies this user unselected. Before the first profile

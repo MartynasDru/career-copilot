@@ -8,9 +8,11 @@ type MenuLinkProps = {
   href: string;
   icon: ReactNode;
   label: string;
+  /** Shown on the right on a computer, e.g. the number of jobs to grade. */
+  count?: ReactNode;
 };
 
-export function MenuLink({ href, icon, label }: MenuLinkProps) {
+export function MenuLink({ href, icon, label, count }: MenuLinkProps) {
   const isOpen = usePathname() === href;
 
   return (
@@ -24,6 +26,7 @@ export function MenuLink({ href, icon, label }: MenuLinkProps) {
       >
         {icon}
         {label}
+        <span className="ml-auto max-md:hidden">{count}</span>
       </Link>
     </li>
   );

@@ -1,10 +1,16 @@
 import { Briefcase, User } from "lucide-react";
+import type { ReactNode } from "react";
 import { LogOutButton } from "../login/log-out-button";
 import { Logo } from "./logo";
 import { MenuLink } from "./menu-link";
 
+type MenuProps = {
+  /** The number of jobs to grade. The layout loads it. */
+  inboxCount: ReactNode;
+};
+
 /** A bar at the bottom on a phone, and a column on the left on a computer. */
-export function Menu() {
+export function Menu({ inboxCount }: MenuProps) {
   return (
     <nav
       aria-label="Main"
@@ -18,6 +24,7 @@ export function Menu() {
           href="/"
           icon={<Briefcase className="size-4" />}
           label="Jobs"
+          count={inboxCount}
         />
         <MenuLink
           href="/profile"

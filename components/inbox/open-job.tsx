@@ -34,7 +34,9 @@ export function OpenJob({ job, isFullScreenOnPhone, onGraded }: OpenJobProps) {
             Inbox
           </JobLink>
         </div>
-        <h2 className="text-2xl font-semibold">{job.title}</h2>
+        <h2 className="text-job-title-phone font-semibold md:text-job-title">
+          {job.title}
+        </h2>
         <div className="mt-3">
           <OpenAdLink url={job.url} />
         </div>
